@@ -74,6 +74,7 @@ class HealthReport:
     nested_automations: list[str] = field(default_factory=list)
     duplicate_automation_ids: list[str] = field(default_factory=list)
     unparseable_automations: list[str] = field(default_factory=list)
+    registry_note: str = ""  # local diagnostic only, never an exchange issue
     issues: list[HealthIssue] = field(default_factory=list)
 
     def add(self, code: str, severity: Severity, message: str, *, fixable: bool = False) -> None:
@@ -104,6 +105,8 @@ class HealthReport:
             lines.append(f"Verschachtelte Automationen: {', '.join(self.nested_automations)}")
         if self.duplicate_automation_ids:
             lines.append(f"Doppelte Automations-IDs: {', '.join(self.duplicate_automation_ids)}")
+        if self.registry_note:
+            lines.append(self.registry_note)
         if self.unparseable_automations:
             lines.append(f"Nicht lesbare Automationen: {', '.join(self.unparseable_automations)}")
         lines.append("Befunde:")
@@ -233,7 +236,7 @@ def diagnose(
 
     summary, discrepancy = native_summary(config)
     if summary:
-        report.add("codex-register", "warn" if discrepancy else "info", summary)
+        report.registry_note = ("Hinweis: " if discrepancy else "") + summary
     if zombie_main_pids:
         report.add(
             "zombie-prozess",
