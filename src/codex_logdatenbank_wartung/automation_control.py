@@ -14,8 +14,8 @@ import sqlite3
 import stat
 import tempfile
 import time
-from contextlib import closing
 from collections.abc import Callable
+from contextlib import closing
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path

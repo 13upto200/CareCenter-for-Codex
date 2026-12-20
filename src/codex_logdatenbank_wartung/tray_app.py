@@ -19,7 +19,6 @@ def main() -> int:
         from codex_logdatenbank_wartung.build_info import describe_build
         from codex_logdatenbank_wartung.config import default_config_path
         from codex_logdatenbank_wartung.runtime.app_logging import start as start_app_logging
-
         from codex_logdatenbank_wartung.tray import run_tray
 
         if sys.argv[1:] == ["--diagnose"]:

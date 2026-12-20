@@ -166,7 +166,7 @@ def test_safe_start_fallback_is_commit_pinned_and_matches_build_extra(monkeypatc
     target = safe_start_install_target()
     assert target == SAFE_START_PACKAGE_SPEC
     assert re.fullmatch(
-        r"safe-start-for-codex @ git\+https://github\.com/dev-bricks/"
+        r"safe-start-for-codex @ git\+https://github\.com/13upto200/"
         r"safe-start-for-codex\.git@[0-9a-f]{40}",
         target,
     )
@@ -413,6 +413,7 @@ def test_sqlite_profile_blocks_snapshot_restore(tmp_path):
 
 def test_frozen_launch_uses_own_safe_start(tmp_path, monkeypatch):
     import sys
+
     from codex_logdatenbank_wartung.safe_start_integration import safe_start_install_target
 
     monkeypatch.setattr(sys, "frozen", True, raising=False)

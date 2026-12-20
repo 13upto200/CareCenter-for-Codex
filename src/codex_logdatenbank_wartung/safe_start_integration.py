@@ -22,8 +22,8 @@ from .config import MaintenanceConfig
 
 SAFE_START_PACKAGE_SPEC = (
     "safe-start-for-codex @ "
-    "git+https://github.com/dev-bricks/safe-start-for-codex.git"
-    "@dcb369a64f403f6551bcb3bac16565c56ec79474"
+    "git+https://github.com/13upto200/safe-start-for-codex.git"
+    "@b38eb55241eeee79ca6c3284e0a816f1f4ab78f9"
 )
 SAFE_START_SOURCE_ENV = "CARECENTER_SAFE_START_SOURCE"
 CREATE_NO_WINDOW = 0x08000000

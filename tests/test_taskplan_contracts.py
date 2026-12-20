@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_ci_and_build_extra_use_the_same_immutable_safe_start_revision():
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
-    pin = "dcb369a64f403f6551bcb3bac16565c56ec79474"
+    pin = "b38eb55241eeee79ca6c3284e0a816f1f4ab78f9"
 
     assert pin in pyproject
     assert pin in workflow

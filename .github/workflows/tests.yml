@@ -46,8 +46,8 @@ jobs:
       - name: Install package
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "safe-start-for-codex @ git+https://github.com/dev-bricks/safe-start-for-codex.git@dcb369a64f403f6551bcb3bac16565c56ec79474"
-          python -m pip install "zombie-killer-tray @ git+https://github.com/dev-bricks/zombie-killer-tray.git@039b4f2c7acd69063b39d6168c757b0b2fca2438"
+          python -m pip install "safe-start-for-codex @ git+https://github.com/13upto200/safe-start-for-codex.git@b38eb55241eeee79ca6c3284e0a816f1f4ab78f9"
+          python -m pip install "zombie-killer-tray @ git+https://github.com/13upto200/zombie-killer-tray.git@26a9f38e58448191e27a62780e724ff93a9cecfa"
           python -m pip install -e ".[dev]"
 
       - name: Lint with ruff

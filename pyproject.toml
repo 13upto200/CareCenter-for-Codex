@@ -85,9 +85,9 @@ dev = [
     "isoduration>=20.11.0",
 ]
 build = [
-    "safe-start-for-codex @ git+https://github.com/dev-bricks/safe-start-for-codex.git@dcb369a64f403f6551bcb3bac16565c56ec79474",
+    "safe-start-for-codex @ git+https://github.com/13upto200/safe-start-for-codex.git@b38eb55241eeee79ca6c3284e0a816f1f4ab78f9",
     # T-20260926-212716751: zombie-killer-tray#4 (src/-Paketierung) merged as 039b4f2.
-    "zombie-killer-tray @ git+https://github.com/dev-bricks/zombie-killer-tray.git@039b4f2c7acd69063b39d6168c757b0b2fca2438",
+    "zombie-killer-tray @ git+https://github.com/13upto200/zombie-killer-tray.git@26a9f38e58448191e27a62780e724ff93a9cecfa",
     # Review finding: declared explicitly (not just hoped-for transitively via
     # zombie-killer-tray) -- stop_zombie_killer_watch()/launch's double-start
     # guard fail-closed without it, so it must not be an implicit assumption.
