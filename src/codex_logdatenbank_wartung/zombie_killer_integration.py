@@ -157,6 +157,10 @@ def _local_zombie_killer_source() -> Path | None:
 
 def zombie_killer_install_target() -> str:
     """Bevorzuge die lokale Schwesterquelle, sonst die commit-gepinnte GitHub-Quelle."""
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        wheels = list((Path(sys._MEIPASS) / "compat_wheels").glob("zombie_killer_tray-*.whl"))
+        if len(wheels) == 1:
+            return str(wheels[0])
     local_source = _local_zombie_killer_source()
     if local_source is not None:
         return str(local_source)

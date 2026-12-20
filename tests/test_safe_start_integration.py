@@ -398,3 +398,33 @@ def test_restore_safe_start_latest_interrupted_write_keeps_previous_latest_intac
 
     assert latest_path.read_text(encoding="utf-8") == initial_payload
     assert not list(config.safe_start_state_dir.glob("*.tmp"))
+
+
+def test_sqlite_profile_blocks_snapshot_restore(tmp_path):
+    config = make_config(tmp_path)
+    job = write_automation(config.codex_home, "legacy", "PAUSED")
+    before = job.read_bytes()
+    db = config.codex_home / "sqlite" / "codex.db"
+    db.parent.mkdir()
+    db.touch()
+    assert restore_safe_start_latest(config).status == "failed"
+    assert job.read_bytes() == before
+
+
+def test_frozen_launch_uses_own_safe_start(tmp_path, monkeypatch):
+    import sys
+    from codex_logdatenbank_wartung.safe_start_integration import safe_start_install_target
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    wheel = tmp_path / "compat_wheels" / "safe_start_for_codex-1.1.6-py3-none-any.whl"
+    wheel.parent.mkdir()
+    wheel.touch()
+    assert safe_start_install_target() == str(wheel)
+
+    def launch(command, **kwargs):
+        assert command[:3] == [sys.executable, "--safe-start", "tray"]
+        assert kwargs["env"]["PYINSTALLER_RESET_ENVIRONMENT"] == "1"
+        return SimpleNamespace(pid=123)
+
+    assert launch_safe_start_tray(make_config(tmp_path), popen=launch).status == "ok"

@@ -77,6 +77,8 @@ python "%PROJECT_ROOT%\scripts\build_provenance.py" prepare --project-root "%PRO
 if errorlevel 1 pause & exit /b 1
 
 REM --- PFLICHT (.SOFTWARE\BUILD-VERFAHREN.md): Auto-Excludes gegen Schwergewichte ---
+set "LOCAL_WHEELS="
+if defined CODEX_COMPAT_WHEELS set LOCAL_WHEELS=--add-data "%CODEX_COMPAT_WHEELS%;compat_wheels"
 set "EXCLUDES="
 for /f "delims=" %%E in ('python "%SCANNER%" --project "%PROJECT_ROOT%" --emit pyinstaller') do set "EXCLUDES=%%E"
 echo [build] Auto-Excludes: !EXCLUDES!
@@ -88,7 +90,11 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --add-data "%PROVENANCE_JSON%;." ^
   --version-file "%VERSION_FILE%" ^
   --hidden-import safe_start_for_codex.cli ^
+  --hidden-import zombie_killer_tray.killer ^
+  --hidden-import pystray._win32 ^
+  --collect-submodules pystray ^
   --paths "%PROJECT_ROOT%\src" ^
+  %LOCAL_WHEELS% ^
   %EXCLUDES% ^
   --distpath "%DIST_DIR%" ^
   --workpath "%WORK_DIR%" ^

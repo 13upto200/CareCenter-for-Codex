@@ -202,6 +202,10 @@ def _local_safe_start_source() -> Path | None:
 
 def safe_start_install_target() -> str:
     """Bevorzuge die lokale Schwesterquelle, sonst die commit-gepinnte GitHub-Quelle."""
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        wheels = list((Path(sys._MEIPASS) / "compat_wheels").glob("safe_start_for_codex-*.whl"))
+        if len(wheels) == 1:
+            return str(wheels[0])
     local_source = _local_safe_start_source()
     if local_source is not None:
         return str(local_source)
@@ -362,8 +366,13 @@ def launch_safe_start_tray(
     last_error = ""
     last_command: list[str] = []
 
-    for python_command in _python_command_candidates():
-        command = [*python_command, "-m", "safe_start_for_codex", *args]
+    if getattr(sys, "frozen", False):
+        env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+        commands = [[sys.executable, "--safe-start", *args]]
+    else:
+        commands = [[*python, "-m", "safe_start_for_codex", *args]
+                    for python in _python_command_candidates()]
+    for command in commands:
         last_command = command
         try:
             process = run(
@@ -585,6 +594,14 @@ def restore_safe_start_latest(
 ) -> SafeStartRestoreResult:
     """Gib Automatisierungen zurück, die Safe Start im letzten Snapshot pausiert hat."""
     latest_path = config.safe_start_state_dir / "latest.json"
+    if any((config.codex_home / name).exists() for name in (
+        ".codex-global-state.sqlite", "sqlite/codex.db",
+    )):
+        return SafeStartRestoreResult(
+            status="failed", latest_path=str(latest_path), snapshot_path=None,
+            message="Natives Profil erkannt. Bitte Automationen in Codex Desktop verwalten.",
+            dry_run=dry_run,
+        )
     snapshot = _load_json(latest_path)
     if not snapshot:
         return SafeStartRestoreResult(

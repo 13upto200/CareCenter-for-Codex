@@ -10,6 +10,10 @@ from pathlib import Path
 
 def main() -> int:
     try:
+        if sys.argv[1:3] == ["--safe-start", "tray"]:
+            from safe_start_for_codex.cli import main as safe_main
+            return int(safe_main(sys.argv[2:]))
+
         import logging
 
         from codex_logdatenbank_wartung.build_info import describe_build
@@ -29,7 +33,11 @@ def main() -> int:
             directory.mkdir(parents=True, exist_ok=True)
             stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
             with (directory / f"diagnose-{stamp}.txt").open("x", encoding="utf-8") as log:
+                from safe_start_for_codex import cli as safe_cli
+                from zombie_killer_tray import killer
                 log.write(describe_build() + "\n" + report.to_text())
+                log.write(f"\nSafe Start native guard: {hasattr(safe_cli, 'native_profile')}"
+                          f"\nZombie Killer desktop guard: {hasattr(killer, 'protected_desktop_runtime')}\n")
             return 2 if report.status == "critical" else 0
 
         start_app_logging()
