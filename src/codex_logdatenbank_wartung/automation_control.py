@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import stat
 import tempfile
 import time
+from contextlib import closing
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -488,7 +490,56 @@ def _activate_records(
     return result
 
 
+def native_registry(config: MaintenanceConfig) -> Path:
+    return config.codex_home / "sqlite" / "codex.db"
+
+
+def native_summary(config: MaintenanceConfig) -> tuple[str, bool]:
+    """Compare local definitions to the native scheduler, without exporting any user data."""
+    path = native_registry(config)
+    if not path.exists():
+        return "", False
+    try:
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
+            rows = db.execute(
+                "SELECT id, status, next_run_at, kind, target_thread_id FROM automations"
+            ).fetchall()
+            unread = db.execute(
+                "SELECT count(*) FROM automation_runs WHERE status='PENDING_REVIEW' AND read_at IS NULL"
+            ).fetchone()[0]
+        files, invalid = scan_automations(config)
+    except (OSError, sqlite3.Error):
+        return "Codex-Register nicht lesbar oder unbekanntes Schema. Keine Änderung.", True
+
+    live = {row[0]: row[1] for row in rows}
+    local = {item.id: item.status for item in files}
+    mismatch = sum(live.get(key) != local.get(key) for key in live.keys() | local.keys())
+    active = sum(row[1] == ACTIVE for row in rows)
+    paused = sum(row[1] == PAUSED for row in rows)
+    missing = sum(status == ACTIVE and (due is None or (kind == "heartbeat" and not thread))
+                  for _, status, due, kind, thread in rows)
+    return (
+        f"Codex-Register im gewählten Datenordner: {active} aktiv, {paused} pausiert, "
+        f"{unread} ungelesene Ergebnisse zur Prüfung. Abweichungen: {mismatch}. "
+        f"Unvollständige aktive Aufträge: {missing}.",
+        bool(mismatch or missing or invalid or len(files) != len(local)
+             or len(rows) != len(live) or active + paused != len(rows)),
+    )
+
+
+def _native_guard(config: MaintenanceConfig, action: AutomationAction) -> AutomationControlResult | None:
+    if native_registry(config).exists() or (config.codex_home / ".codex-global-state.sqlite").exists():
+        return AutomationControlResult(
+            action=action, status="failed",
+            errors=["Bitte Automationen im gewünschten Profil direkt in Codex Desktop verwalten. "
+                    "CareCenter ändert weder die lokale Registrierung noch die TOML-Dateien."],
+        )
+    return None
+
+
 def pause_active_automations(config: MaintenanceConfig) -> AutomationControlResult:
+    if blocked := _native_guard(config, "pause-active"):
+        return blocked
     records, unparseable = scan_automations(config)
     active_records = [record for record in records if record.status == ACTIVE]
     result = AutomationControlResult(
@@ -524,6 +575,8 @@ def activate_carecenter_paused_automations(
     sleeper: Sleeper = time.sleep,
     progress: ProgressCallback | None = None,
 ) -> AutomationControlResult:
+    if blocked := _native_guard(config, "restore-ccc-staggered" if staggered else "restore-ccc"):
+        return blocked
     records, unparseable = scan_automations(config)
     by_id = {record.id: record for record in records}
     carecenter_ids = set(load_carecenter_paused_ids(config))
@@ -565,6 +618,8 @@ def activate_all_automations(
     progress: ProgressCallback | None = None,
 ) -> AutomationControlResult:
     action: AutomationAction = "activate-all-staggered" if staggered else "activate-all"
+    if blocked := _native_guard(config, action):
+        return blocked
     records, unparseable = scan_automations(config)
     result = _activate_records(
         records,

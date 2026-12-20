@@ -71,6 +71,12 @@ def maintain_threads(
     vom Alter alle lokalen Ungelesen-IDs. Unbekannte IDs bleiben bei Altersfiltern erhalten.
     ``dry_run=True`` simuliert die Zählung ohne Änderungen an DB oder Dateien.
     """
+    from .mark_runs_read import NATIVE_STATE_MESSAGE, uses_native_state
+
+    if uses_native_state(config) and (
+        mark_all_read or mark_read_days > 0 or archive_days > 0 or archive_thread_ids
+    ):
+        return ThreadHygieneResult("blocked", message=NATIVE_STATE_MESSAGE, dry_run=dry_run)
     if find_codex_processes(config, provider=process_provider):
         return ThreadHygieneResult(
             "blocked",

@@ -2,6 +2,15 @@
 
 # CareCenter for Codex
 
+### Codex Desktop 26.1215 compatibility
+
+Use `CareCenterForCodex.exe --diagnose` for a one-shot report in the CareCenter
+logs folder without starting the tray or executing repairs. Embedded runtime
+helpers including `exec-server` are excluded from Electron main-process repair.
+On SQLite profiles CareCenter compares scheduler registrations and local
+definitions read-only. Manage schedules, read state and archiving in Codex
+Desktop in the intended account. Counts refer to the configured data directory.
+
 > Unofficial Windows tray & CLI utility that keeps the OpenAI Codex desktop app healthy — repairs failed starts, removes hung leftovers, and safely maintains the local SQLite log database. Fully offline, no telemetry.
 
 [![CareCenter tests](https://github.com/13upto200/CareCenter-for-Codex/actions/workflows/tests.yml/badge.svg)](https://github.com/13upto200/CareCenter-for-Codex/actions/workflows/tests.yml)

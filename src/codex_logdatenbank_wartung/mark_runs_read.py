@@ -37,6 +37,18 @@ UNREAD_KEY_TOKENS = ("thread", "chat", "conversation", "run")
 
 # Status-Werte (analog zu den übrigen Result-Objekten im Projekt).
 STATUS_OK = "ok"
+NATIVE_STATE_MESSAGE = (
+    "Dieses Profil verwaltet den Lesestatus in Codex Desktop. "
+    "Bitte dort als gelesen markieren oder archivieren. Keine Änderung vorgenommen."
+)
+
+
+def uses_native_state(config: MaintenanceConfig) -> bool:
+    return any((config.codex_home / name).exists() for name in (
+        ".codex-global-state.sqlite", "sqlite/codex.db",
+    ))
+
+
 STATUS_BLOCKED = "blocked"
 STATUS_NOTHING = "nothing"
 STATUS_FAILED = "failed"
@@ -167,6 +179,11 @@ def mark_all_automation_runs_read(
     process_provider und dry_run sind für Testbarkeit bzw. eine reine Vorschau gedacht.
     """
     state_path = global_state_path(config)
+    if uses_native_state(config):
+        return MarkRunsReadResult(
+            status=STATUS_BLOCKED, dry_run=dry_run, message=NATIVE_STATE_MESSAGE,
+            state_path=str(config.codex_home),
+        )
     path_str = str(state_path)
 
     # 1) Schutz: nur bei GESCHLOSSENEM Codex arbeiten.

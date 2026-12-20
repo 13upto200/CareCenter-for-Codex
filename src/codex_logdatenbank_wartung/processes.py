@@ -169,6 +169,17 @@ def describe_processes(processes: Iterable[ProcessInfo]) -> str:
 
 def process_type(process: ProcessInfo) -> str:
     """Electron-Prozesstyp: 'main' fuer den Browserprozess, sonst der --type-Wert."""
+    # Store helpers have no renderer. Even an unknown or truncated command
+    # line must never make the embedded runtime an Electron repair target.
+    cmd = process.command_line.lower()
+    if process.name.lower() == "codex.exe":
+        if re.search(r'(?:^|\s)exec-server(?:\s|$)', cmd):
+            return "exec-server"
+        exe = _normalise_path(process.executable or cmd.split('" ')[0])
+        if exe.endswith(r"\app\resources\codex.exe") or re.search(
+            r'[/\\]app[/\\]resources[/\\]codex\.exe"?(?:\s|$)', cmd
+        ):
+            return "app-server" if "app-server" in cmd else "runtime-helper"
     match = _TYPE_PATTERN.search(process.command_line)
     if match:
         return match.group(1)

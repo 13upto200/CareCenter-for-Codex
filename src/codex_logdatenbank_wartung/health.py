@@ -22,7 +22,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from .automation_control import find_automation_anomalies
+from .automation_control import find_automation_anomalies, native_summary
 from .config import MaintenanceConfig
 from .processes import (
     ProcessProvider,
@@ -85,9 +85,9 @@ class HealthReport:
     def to_text(self) -> str:
         lines = [
             f"Status: {self.status}",
-            f"Geprueft: {self.checked_at}",
+            f"Geprüft: {self.checked_at}",
             f"Datenbank: {self.database_path}",
-            f"DB-Groesse: {self.db_mb:.1f} MB; WAL: {self.wal_mb:.1f} MB; "
+            f"DB-Größe: {self.db_mb:.1f} MB; WAL: {self.wal_mb:.1f} MB; "
             f"frei: {self.disk_free_gb:.1f} GB",
             f"Codex-Hauptprozesse: {self.main_pids or 'keine'}; Renderer aktiv: {self.renderer_present}",
         ]
@@ -97,7 +97,7 @@ class HealthReport:
             lines.append(f"Verwaistes Lockfile: {self.lockfile_path}")
         if self.badstate_files:
             lines.append(f".badstate-Dateien: {', '.join(self.badstate_files)}")
-        lines.append(f"Codex-Installation intakt (Codex.exe vorhanden): {self.codex_exe_present}")
+        lines.append(f"Desktop-Programmdatei nachgewiesen: {self.codex_exe_present}")
         if self.update_leftovers:
             lines.append(f"Update-Reste: {', '.join(self.update_leftovers)}")
         if self.nested_automations:
@@ -195,7 +195,10 @@ def diagnose(
 
     # Update-Health: ein fehlgeschlagenes Auto-Update kann die Codex.exe entfernen
     # oder Update-Reste hinterlassen, die den Start blockieren ("Aktualisierungen").
-    codex_exe_present = Path(config.codex_executable).exists()
+    codex_exe_present = Path(config.codex_executable).is_file() or any(
+        p.name.lower() == "chatgpt.exe" and bool(p.executable)
+        and Path(p.executable).is_file() for p in mains
+    )
     update_leftovers = _find_update_leftovers(config)
 
     # Automations-Anomalien: verwaiste/verschachtelte Ordner und id-Duplikate, die ein
@@ -228,6 +231,9 @@ def diagnose(
         unparseable_automations=unparseable_automations,
     )
 
+    summary, discrepancy = native_summary(config)
+    if summary:
+        report.add("codex-register", "warn" if discrepancy else "info", summary)
     if zombie_main_pids:
         report.add(
             "zombie-prozess",
@@ -268,7 +274,7 @@ def diagnose(
         report.add(
             "badstate",
             "warn",
-            f"{len(badstate_files)} .badstate-Datei(en) gefunden (frueherer Korruptionsfall).",
+            f"{len(badstate_files)} .badstate-Datei(en) gefunden (Hinweis auf einen früheren Fehler).",
         )
     store_installed = bool(getattr(config, "codex_store_aumid", "") or "")
     if not codex_exe_present and not store_installed:

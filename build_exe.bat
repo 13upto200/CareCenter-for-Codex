@@ -28,6 +28,7 @@ set "DIST_DIR=%CARECENTER_DIST_DIR%"
 set "WORK_DIR=%CARECENTER_BUILD_ROOT%\work"
 set "SPEC_DIR=%CARECENTER_BUILD_ROOT%\spec"
 set "BUILD_VENV=C:\_Local_DEV\codex_build\codex-logwartung-venv"
+if defined CARECENTER_BUILD_VENV set "BUILD_VENV=%CARECENTER_BUILD_VENV%"
 set "BUILD_PY=%BUILD_VENV%\Scripts\python.exe"
 set "PROVENANCE_JSON=%SPEC_DIR%\carecenter_build_provenance.json"
 set "VERSION_FILE=%SPEC_DIR%\carecenter_version_info.txt"
@@ -39,6 +40,13 @@ if not exist "%BUILD_PY%" (
 )
 
 set "PATH=%BUILD_VENV%\Scripts;%PATH%"
+if "%CARECENTER_PREPARED_ENV%"=="1" (
+    python -m pip check
+    if errorlevel 1 exit /b 1
+    python -c "import PyInstaller, PySide6, safe_start_for_codex.cli, zombie_killer_tray, tomlkit, psutil"
+    if errorlevel 1 exit /b 1
+    goto :deps_ready
+)
 python -m pip install --upgrade pip
 if errorlevel 1 pause & exit /b 1
 if defined CARECENTER_SAFE_START_SOURCE (
@@ -58,6 +66,7 @@ if not defined CARECENTER_SAFE_START_SOURCE (
 python -m pip install --upgrade -e ".[build]"
 if errorlevel 1 pause & exit /b 1
 
+:deps_ready
 python -m compileall -q src tests
 if errorlevel 1 pause & exit /b 1
 
