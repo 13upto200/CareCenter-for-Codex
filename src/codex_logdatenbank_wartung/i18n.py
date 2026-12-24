@@ -1764,12 +1764,12 @@ _CATALOG: dict[str, dict[str, str]] = {
         "ru": "О программе CareCenter for Codex",
     },
     "about_dialog_text": {
-        "de": "CareCenter for Codex (Version {version})\n\nLokales Wartungs-, Diagnose- und Reparaturzentrum für OpenAI Codex auf Windows.\n\n• Local-First & Zero-Egress Architektur\n• Barrierefreiheit nach WCAG 2.1 AA & BITV 2.0\n• Lizenz: MIT-Lizenz (Open Source)\n• Autor: Lukas Geiger (support@lukasgeiger.com)",
-        "en": "CareCenter for Codex (Version {version})\n\nLocal maintenance, diagnosis and repair utility for OpenAI Codex on Windows.\n\n• Local-First & Zero-Egress Architecture\n• Accessibility according to WCAG 2.1 AA & BITV 2.0\n• License: MIT License (Open Source)\n• Author: Lukas Geiger (support@lukasgeiger.com)",
-        "es": "CareCenter for Codex (Versión {version})\n\nCentro local de mantenimiento, diagnóstico y reparación para OpenAI Codex en Windows.\n\n• Arquitectura Local-First y Zero-Egress\n• Accesibilidad según WCAG 2.1 AA y BITV 2.0\n• Licencia: Licencia MIT (Código abierto)\n• Autor: Lukas Geiger (support@lukasgeiger.com)",
-        "zh": "CareCenter for Codex (版本 {version})\n\nWindows 上 OpenAI Codex 的本地维护、诊断与修复中心。\n\n• 本地优先与零外发架构\n• 符合 WCAG 2.1 AA 和 BITV 2.0 无障碍标准\n• 许可证：MIT 许可证 (开源)\n• 作者：Lukas Geiger (support@lukasgeiger.com)",
-        "ja": "CareCenter for Codex (バージョン {version})\n\nWindows 上の OpenAI Codex 向けローカルメンテナンス・診断・修復ツール。\n\n• ローカルファースト＆ゼロエグレス アーキテクチャ\n• WCAG 2.1 AA および BITV 2.0 準拠のアクセシビリティ\n• ライセンス：MIT ライセンス (オープンソース)\n• 開発者：Lukas Geiger (support@lukasgeiger.com)",
-        "ru": "CareCenter for Codex (Версия {version})\n\nЛокальный центр обслуживания, диагностики и восстановления OpenAI Codex для Windows.\n\n• Архитектура Local-First и Zero-Egress\n• Доступность по стандартам WCAG 2.1 AA и BITV 2.0\n• Лицензия: MIT License (Open Source)\n• Автор: Lukas Geiger (support@lukasgeiger.com)",
+        "de": "CareCenter for Codex (Version {version})\n\nLokales Wartungs-, Diagnose- und Reparaturzentrum für OpenAI Codex auf Windows.\n\n• Local-First & Zero-Egress Architektur\n• Barrierefreiheit nach WCAG 2.1 AA & BITV 2.0\n• Lizenz: MIT-Lizenz (Open Source)\n• Autor: Lukas Geiger (kontakt@lukas-geiger-ai.de)",
+        "en": "CareCenter for Codex (Version {version})\n\nLocal maintenance, diagnosis and repair utility for OpenAI Codex on Windows.\n\n• Local-First & Zero-Egress Architecture\n• Accessibility according to WCAG 2.1 AA & BITV 2.0\n• License: MIT License (Open Source)\n• Author: Lukas Geiger (kontakt@lukas-geiger-ai.de)",
+        "es": "CareCenter for Codex (Versión {version})\n\nCentro local de mantenimiento, diagnóstico y reparación para OpenAI Codex en Windows.\n\n• Arquitectura Local-First y Zero-Egress\n• Accesibilidad según WCAG 2.1 AA y BITV 2.0\n• Licencia: Licencia MIT (Código abierto)\n• Autor: Lukas Geiger (kontakt@lukas-geiger-ai.de)",
+        "zh": "CareCenter for Codex (版本 {version})\n\nWindows 上 OpenAI Codex 的本地维护、诊断与修复中心。\n\n• 本地优先与零外发架构\n• 符合 WCAG 2.1 AA 和 BITV 2.0 无障碍标准\n• 许可证：MIT 许可证 (开源)\n• 作者：Lukas Geiger (kontakt@lukas-geiger-ai.de)",
+        "ja": "CareCenter for Codex (バージョン {version})\n\nWindows 上の OpenAI Codex 向けローカルメンテナンス・診断・修復ツール。\n\n• ローカルファースト＆ゼロエグレス アーキテクチャ\n• WCAG 2.1 AA および BITV 2.0 準拠のアクセシビリティ\n• ライセンス：MIT ライセンス (オープンソース)\n• 開発者：Lukas Geiger (kontakt@lukas-geiger-ai.de)",
+        "ru": "CareCenter for Codex (Версия {version})\n\nЛокальный центр обслуживания, диагностики и восстановления OpenAI Codex для Windows.\n\n• Архитектура Local-First и Zero-Egress\n• Доступность по стандартам WCAG 2.1 AA и BITV 2.0\n• Лицензия: MIT License (Open Source)\n• Автор: Lukas Geiger (kontakt@lukas-geiger-ai.de)",
     },
     "progress_bar_a11y_name": {
         "de": "Fortschrittsbalken",

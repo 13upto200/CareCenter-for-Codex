@@ -1,5 +1,9 @@
 # Sicherheitsrichtlinie / Security Policy
 
+> **Response times:** This is a small open-source project. All response times named in this repository are goals, not commitments.
+>
+> **Antwortzeiten:** Dies ist ein kleines Open-Source-Projekt. Alle in diesem Repository genannten Antwortzeiten sind Ziele, keine Zusagen.
+
 ## Deutsch
 
 ### Sicherheitslücken melden
@@ -32,7 +36,7 @@ Dieses Tool führt sicherheitsrelevante lokale Operationen aus:
 
 ### Reaktionszeit & Triage-SLA
 
-- **Eingangsbestätigung (Response SLA):** Wir bestätigen den Eingang von Sicherheitsmeldungen verbindlich innerhalb von **48 Stunden** (48 hours).
+- **Eingangsbestätigung (Response SLA):** Wir bestätigen den Eingang von Sicherheitsmeldungen möglichst innerhalb von **48 Stunden** (48 hours).
 - **Triage & Risikobewertung:** Eine erste technische Triage und Risikobewertung erfolgt innerhalb von **5 Werktagen** (5 business days).
 - **Veröffentlichung:** Kritische Probleme werden priorisiert. Bitte geben Sie ausreichend Zeit für die Fehlerbehebung, bevor Details öffentlich gemacht werden.
 
@@ -47,10 +51,7 @@ Dieses Tool führt sicherheitsrelevante lokale Operationen aus:
 
 1. **GitHub Security Advisories (bevorzugt):** [GitHub Private Vulnerability Reporting](https://github.com/13upto200/CareCenter-for-Codex/security/advisories) (Direktformular: [Neues Advisory einreichen](https://github.com/13upto200/CareCenter-for-Codex/security/advisories/new))
 2. **Direkter Sicherheitskontakt:**
-   - `security@open-bricks.org`
-   - `security@dev-bricks.org`
-   - `support@lukasgeiger.com`
-   - `lukas@open-bricks.org`
+   - `kontakt@lukas-geiger-ai.de`
 
 ---
 
@@ -84,7 +85,7 @@ This tool performs security-relevant local operations:
 
 ### Response Time & Triage SLA
 
-- **Receipt Acknowledgment (Response SLA):** We commit to acknowledging receipt of security reports within **48 hours**.
+- **Receipt Acknowledgment (Response SLA):** We aim to acknowledge receipt of security reports within **48 hours**.
 - **Triage & Assessment:** An initial technical triage and risk assessment will be provided within **5 business days** (5 Werktagen).
 - **Disclosure:** Critical issues are prioritized. Please allow reasonable time for remediation before public disclosure.
 
@@ -99,7 +100,4 @@ This tool performs security-relevant local operations:
 
 1. **GitHub Security Advisories (Preferred):** [GitHub Private Vulnerability Reporting](https://github.com/13upto200/CareCenter-for-Codex/security/advisories) (Direct submission: [Open New Advisory](https://github.com/13upto200/CareCenter-for-Codex/security/advisories/new))
 2. **Direct Maintainer Contact:**
-   - `security@open-bricks.org`
-   - `security@dev-bricks.org`
-   - `support@lukasgeiger.com`
-   - `lukas@open-bricks.org`
+   - `kontakt@lukas-geiger-ai.de`

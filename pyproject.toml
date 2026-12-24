@@ -7,10 +7,10 @@ license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_LI
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [
-    { name = "Lukas Geiger", email = "support@lukasgeiger.com" }
+    { name = "Lukas Geiger", email = "kontakt@lukas-geiger-ai.de" }
 ]
 maintainers = [
-    { name = "Lukas Geiger", email = "support@lukasgeiger.com" }
+    { name = "Lukas Geiger", email = "kontakt@lukas-geiger-ai.de" }
 ]
 keywords = [
     "carecenter",
