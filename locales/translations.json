@@ -462,6 +462,11 @@
     "en": "Codex stayed active; maintenance deferred — no run interrupted.",
     "es": "Codex permaneció activo; mantenimiento pospuesto — ninguna ejecución interrumpida."
   },
+  "last_run_crashed": {
+    "de": "CareCenter ist beim letzten Mal abgestürzt. Bis zum Neustart lief keine Wartung. Bericht: {path}",
+    "en": "CareCenter crashed last time. No maintenance ran until this restart. Report: {path}",
+    "es": "CareCenter se cerró inesperadamente la última vez. No hubo mantenimiento hasta este reinicio. Informe: {path}"
+  },
   "tray_start_message": {
     "de": "Tray läuft. Klick aufs Symbol öffnet Status & Fortschritt.",
     "en": "Tray is running. Click the icon to open status & progress.",
