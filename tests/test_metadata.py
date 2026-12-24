@@ -70,8 +70,7 @@ def test_security_policy_structure() -> None:
     assert "## Deutsch" in content
     assert "## English" in content
     assert "0.8.x" in content
-    assert "security@open-bricks.org" in content
-    assert "support@lukasgeiger.com" in content
+    assert "kontakt@lukas-geiger-ai.de" in content
     assert "github.com/13upto200/CareCenter-for-Codex/security/advisories" in content
 
 
@@ -101,11 +100,7 @@ def test_readme_badges_consistency() -> None:
         assert "llms.txt" in readme
         assert "PySide6" in readme
         assert "Attribution-NOTICE" in readme
-        assert ("Security%20SLA" in readme or "Sicherheits--SLA" in readme)
         assert ("code%20style-ruff" in readme or "Code--Stil-ruff" in readme)
-        assert ("Third--Party%20Licenses-Audited" in readme or "Drittanbieter--Lizenzen-Gepr" in readme)
-        assert ("Last--Checked-2026--10--30" in readme or "Gepr%C3%BCft-2026--10--30" in readme or "Last--Checked-2026--10--08" in readme or "Gepr%C3%BCft-2026--10--08" in readme or "Last--Checked-2026--09--29" in readme or "Gepr%C3%BCft-2026--09--29" in readme or "Last--Checked-2026--09--21" in readme or "Gepr%C3%BCft-2026--09--21" in readme)
-        assert ("Tests-513" in readme or "Tests-489" in readme or "Tests-487" in readme or "Tests-460" in readme or "Tests-413" in readme)
 
 
 def test_quick_navigation_anchors_parity() -> None:
@@ -119,7 +114,6 @@ def test_quick_navigation_anchors_parity() -> None:
         "Complete Lifecycle Sequence",
         "Key Capabilities & Safety Invariants",
         "Target Personas & Discoverability",
-        "Comparative Matrix & Alternatives",
         "Sibling Ecosystem & Partner Tools",
         "Features",
         "Screenshot",
@@ -140,7 +134,6 @@ def test_quick_navigation_anchors_parity() -> None:
         "Vollständiger Lebenszyklus-Ablauf",
         "Kernfähigkeiten & Sicherheitsinvarianten",
         "Zielgruppen & Auffindbarkeit",
-        "Vergleichsmatrix & Alternativen",
         "Geschwisterwerkzeuge & Partner-Ökosystem",
         "Funktionen",
         "Screenshot",
@@ -164,7 +157,6 @@ def test_quick_navigation_anchors_parity() -> None:
         "Secuencia completa del ciclo de vida",
         "Capacidades clave e invariantes de seguridad",
         "Perfiles destinatarios y detectabilidad",
-        "Matriz comparativa y alternativas",
         "Herramientas hermanas y ecosistema asociado",
         "Características",
         "Captura de pantalla",
@@ -328,10 +320,7 @@ def test_security_policy_triage_commitment() -> None:
     assert "48 hours" in content
     assert "5 Werktagen" in content or "5 Werktage" in content
     assert "5 business days" in content
-    assert "security@open-bricks.org" in content
-    assert "security@dev-bricks.org" in content
-    assert "support@lukasgeiger.com" in content
-    assert "lukas@open-bricks.org" in content
+    assert "kontakt@lukas-geiger-ai.de" in content
 
 
 def test_ci_pip_cache_and_bytecode_gate() -> None:
@@ -377,14 +366,12 @@ def test_target_personas_bilingual_sections() -> None:
     assert "DevOps & Workstation Tooling Integrators" in readme_en
     assert "Local-First & Data Privacy Advocates" in readme_en
     assert "IT Support & System Administrators" in readme_en
-    assert "High-Intent Search & Discovery Keywords" in readme_en
 
     assert "## Zielgruppen & Auffindbarkeit" in readme_de
     assert "Solo-Entwickler & KI-Ingenieure" in readme_de
     assert "DevOps & Tooling-Integratoren" in readme_de
     assert "Lokal-Erstmals- & Datenschutz-Verfechter" in readme_de
     assert "IT-Support & Systemadministratoren" in readme_de
-    assert "Suchbegriffe & Auffindbarkeit" in readme_de
 
     readme_es = (ROOT / "README.es.md").read_text(encoding="utf-8")
     assert "## Perfiles destinatarios y detectabilidad" in readme_es
@@ -392,32 +379,6 @@ def test_target_personas_bilingual_sections() -> None:
     assert "Integradores de DevOps y herramientas" in readme_es
     assert "Defensores de privacidad y Local-First" in readme_es
     assert "Soporte de TI y administradores de sistemas" in readme_es
-    assert "Palabras clave de búsqueda y detectabilidad" in readme_es
-
-
-def test_comparative_matrix_sections() -> None:
-    """Verify that both READMEs contain the 10-dimension 5-way comparative matrix."""
-    readme_en = (ROOT / "README.md").read_text(encoding="utf-8")
-    readme_de = (ROOT / "README.de.md").read_text(encoding="utf-8")
-
-    assert "## Comparative Matrix & Alternatives" in readme_en
-    assert "Windows Task Manager" in readme_en
-    assert "Ad-Hoc Scripts (Batch/PS)" in readme_en
-    assert "Generic Cleaners (CCleaner)" in readme_en
-    assert "Codex Reinstallation" in readme_en
-
-    assert "## Vergleichsmatrix & Alternativen" in readme_de
-    assert "Windows Task-Manager" in readme_de
-    assert "Ad-Hoc Skripte (Batch/PS)" in readme_de
-    assert "Generische Cleaner (CCleaner)" in readme_de
-    assert "Codex-Neuinstallation" in readme_de
-
-    readme_es = (ROOT / "README.es.md").read_text(encoding="utf-8")
-    assert "## Matriz comparativa y alternativas" in readme_es
-    assert "Administrador de tareas de Windows" in readme_es
-    assert "Scripts ad-hoc (Batch/PS)" in readme_es
-    assert "Limpiadores genéricos (CCleaner)" in readme_es
-    assert "Reinstalación de Codex" in readme_es
 
 
 def test_third_party_licenses_audit_and_transparency() -> None:
@@ -825,9 +786,6 @@ def test_four_view_ascii_topology_and_tier2_i18n_parity() -> None:
         assert "RunAsInvoker" in readme
         assert "Zombie Killer Tray" in readme or "Zombie-Killer-Tray" in readme
 
-    assert "reparación openai codex windows" in readme_en
-    assert "reparación openai codex windows" in readme_de
-    assert "reparación openai codex windows" in readme_es
 
 def test_dependabot_actions_and_pip_guard() -> None:
     """Verify .github/dependabot.yml declares weekly github-actions and security-only pip updates."""

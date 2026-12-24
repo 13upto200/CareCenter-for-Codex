@@ -63,7 +63,7 @@ def test_dependency_versions_no_vulnerable_floors() -> None:
     authors = project.get("authors", [])
     assert authors, "Authors list must not be empty"
     author_emails = [a.get("email") for a in authors if isinstance(a, dict) and a.get("email")]
-    assert "support@lukasgeiger.com" in author_emails, "support@lukasgeiger.com must be registered as author email"
+    assert "kontakt@lukas-geiger-ai.de" in author_emails, "kontakt@lukas-geiger-ai.de must be registered as author email"
 
     # requirements.txt parity
     req_path = ROOT / "requirements.txt"
@@ -132,9 +132,7 @@ def test_security_policy_bilingual_and_contacts() -> None:
     assert "5 business days" in content
 
     # Maintainer and reporting channels
-    assert "security@open-bricks.org" in content
-    assert "security@dev-bricks.org" in content
-    assert "support@lukasgeiger.com" in content
+    assert "kontakt@lukas-geiger-ai.de" in content
     assert "https://github.com/13upto200/CareCenter-for-Codex/security/advisories" in content
 
 

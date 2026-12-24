@@ -14,17 +14,13 @@ Desktop in the intended account. Counts refer to the configured data directory.
 > Unofficial Windows tray & CLI utility that keeps the OpenAI Codex desktop app healthy — repairs failed starts, removes hung leftovers, and safely maintains the local SQLite log database. Fully offline, no telemetry.
 
 [![CareCenter tests](https://github.com/13upto200/CareCenter-for-Codex/actions/workflows/tests.yml/badge.svg)](https://github.com/13upto200/CareCenter-for-Codex/actions/workflows/tests.yml)
-[![Pytest Status](https://img.shields.io/badge/Tests-513%20passed-brightgreen.svg)](https://github.com/13upto200/CareCenter-for-Codex)
 [![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](https://github.com/13upto200/CareCenter-for-Codex/releases)
 [![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-lightgrey.svg)](https://github.com/13upto200/CareCenter-for-Codex)
-[![Local-First](https://img.shields.io/badge/100%25%20Local--First-Zero--Egress-success.svg)](SECURITY.md)
 [![Security Policy](https://img.shields.io/badge/Security-Policy%20%7C%20Non--Elevation-informational.svg)](SECURITY.md)
-[![Security SLA](https://img.shields.io/badge/Security%20SLA-48h%20Response%20%7C%205d%20Triage-blue.svg)](SECURITY.md)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Attribution](https://img.shields.io/badge/Attribution-NOTICE-blue.svg)](NOTICE)
-[![Third-Party Audited](https://img.shields.io/badge/Third--Party%20Licenses-Audited-blue.svg)](THIRD_PARTY_LICENSES.md)
 [![Level 1 SBOM: Plain Text](https://img.shields.io/badge/Level%201%20SBOM-Plain%20Text-blue.svg)](THIRD_PARTY_LICENSES.txt)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20DE%20%7C%20ES-blueviolet.svg)](locales/)
 [![Icons](https://img.shields.io/badge/Icons-Multi--Layer%20ICO%20%7C%20PWA-informational.svg)](assets/)
@@ -33,7 +29,6 @@ Desktop in the intended account. Counts refer to the configured data directory.
 [![Umbrella open-bricks](https://img.shields.io/badge/Umbrella-open--bricks-blue.svg)](https://github.com/open-bricks)
 [![AI Indexing](https://img.shields.io/badge/LLM--Ready-llms.txt-blueviolet.svg)](llms.txt)
 [![Audit](https://img.shields.io/badge/Last--Checked-2026--10--30-informational.svg)](CHANGELOG.md)
-[![Verified](https://img.shields.io/badge/Verified-2026--10--30-brightgreen.svg)](CHANGELOG.md)
 
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
@@ -54,7 +49,7 @@ Local audit notes such as `BEFUNDE.md` and temporary `TASKPLAN*.md` status files
 - [3. Complete Lifecycle Sequence](#complete-lifecycle-sequence)
 - [4. Key Capabilities & Safety Invariants](#key-capabilities--safety-invariants)
 - [5. Target Personas & Discoverability](#target-personas--discoverability)
-- [6. Comparative Matrix & Alternatives](#comparative-matrix--alternatives)
+- [6. At a glance](#comparative-matrix--alternatives)
 - [7. Sibling Ecosystem & Partner Tools](#sibling-ecosystem--partner-tools)
 - [8. Features](#features)
 - [9. Screenshot](#screenshot)
@@ -250,35 +245,28 @@ sequenceDiagram
 
 CareCenter for Codex is architected for four primary user groups across the Windows desktop development ecosystem:
 
-| Persona | Profile & Intent | Primary Pain Point | CareCenter Solution & High-Intent Workflows |
-|---|---|---|---|
-| **1. Solo Developers & AI Engineers** | Power users executing iterative coding turns via OpenAI Codex Desktop on Windows 10/11. Multilingual teams (English, German, Spanish). | App fails to launch silently after window close due to dangling singleton socket locks or ghost background processes. | One-click tray repair, automatic ghost process cleanup (`Codex.exe` / `ChatGPT.exe`), Tier-2 multilingual interface, and safe-start relaunch without losing workspace state. |
-| **2. DevOps & Workstation Tooling Integrators** | Engineers automating developer environments, CI runners, and workstation maintenance scripts. | Manual task killing disrupts active CLI sessions; administrative elevation prompts break automated background loops. | Unprivileged user-mode CLI (`codex-logwartung`), fail-closed CLI protection (`INV-SESSIM-04`), and headless loop daemon. |
-| **3. Local-First & Data Privacy Advocates** | Security-focused developers demanding complete data ownership and local execution boundaries. | Third-party PC cleaner utilities bundled with telemetry, invasive drivers, and opaque cloud sync dependencies. | Strict zero-egress architecture (`INV-LOCAL-01`), no network calls, fully transparent SQLite VACUUM and WAL checkpoints. |
-| **4. IT Support & System Administrators** | Enterprise IT staff supporting fleets of Windows engineering workstations running Store apps. | Corrupted Store AppX package states, bloated thread stores (`state_5.sqlite`), and unmanaged orphan processes. | Bounded Store repair escalation, pre-mutation database snapshots (`INV-ATOMIC-05`), and audit-ready startup receipts. |
-
-#### High-Intent Search & Discovery Keywords
-- **English:** `openai codex repair windows`, `codex desktop failed to start`, `codex singleton lock cleanup`, `kill hung codex process`, `codex sqlite vacuum maintenance`, `pyside6 tray developer tools`, `codex desktop background reaper`, `local-first zero-telemetry tray`
-- **German:** `OpenAI Codex Reparatur Windows`, `Codex Desktop startet nicht`, `Codex Singleton Lock bereinigen`, `hängende Codex Prozesse beenden`, `Codex SQLite Datenbank Wartung`, `PySide6 System Tray Werkzeug`, `Codex Hintergrundprozess Wächter`, `Lokal-Erstmals Desktop Werkzeug`
-- **Spanish:** `reparación openai codex windows`, `codex desktop no inicia`, `limpiar bloqueo singleton codex`, `terminar procesos colgados codex`, `mantenimiento sqlite codex vacuum`, `utilidad bandeja pyside6`, `guardián procesos segundo plano codex`
+| Persona | Profile & Intent | Primary Pain Point |
+|---|---|---|
+| **1. Solo Developers & AI Engineers** | Power users executing iterative coding turns via OpenAI Codex Desktop on Windows 10/11. Multilingual teams (English, German, Spanish). | App fails to launch silently after window close due to dangling singleton socket locks or ghost background processes. |
+| **2. DevOps & Workstation Tooling Integrators** | Engineers automating developer environments, CI runners, and workstation maintenance scripts. | Manual task killing disrupts active CLI sessions; administrative elevation prompts break automated background loops. |
+| **3. Local-First & Data Privacy Advocates** | Security-focused developers demanding complete data ownership and local execution boundaries. | Third-party PC cleaner utilities bundled with telemetry, invasive drivers, and opaque cloud sync dependencies. |
+| **4. IT Support & System Administrators** | Enterprise IT staff supporting fleets of Windows engineering workstations running Store apps. | Corrupted Store AppX package states, bloated thread stores (`state_5.sqlite`), and unmanaged orphan processes. |
 
 <a id="sec-06"></a><a id="comparative-matrix--alternatives"></a><a id="vergleichsmatrix--alternativen"></a>
-## Comparative Matrix & Alternatives
+## At a glance
 
-The following matrix compares CareCenter for Codex against alternative operational patterns across 10 architectural and functional dimensions:
-
-| Capability & Dimension | CareCenter for Codex | Windows Task Manager | Ad-Hoc Scripts (Batch/PS) | Generic Cleaners (CCleaner) | Codex Reinstallation |
-|---|---|---|---|---|---|
-| **1. 100% Local-First & Zero Egress** | **Full Guarantee** (`INV-LOCAL-01`, no telemetry) | Offline tool, no network | Script dependent, usually local | ❌ Bundled telemetry & cloud calls | Cloud download required |
-| **2. Non-Elevation (`RunAsInvoker`)** | **User Space Only** (`INV-NOELEV-02`, no UAC) | ⚠️ Often requires admin for Store apps | ⚠️ Requires UAC for elevated kills | ❌ Requires full Administrator/UAC | ❌ Requires admin / Store privileges |
-| **3. Inactive Ghost & Zombie Reaping** | **Selective & Protected** (`INV-ISOLAT-03`) | ❌ Indiscriminate manual termination | ❌ Blind `taskkill /F` kills active work | ❌ Ignores process lock states | ❌ Process must terminate first |
-| **4. CLI & Agent Session Immunity** | **Guaranteed** (`INV-SESSIM-04`, CLI shielded) | ❌ Kills child processes blindly | ❌ Kills all matching process names | ❌ Unaware of CLI/node child trees | ❌ Interrupts all active runs |
-| **5. Atomic SQLite DB Maintenance** | **Full Backup + WAL Integrity** (`INV-ATOMIC-05`) | ❌ No database awareness | ❌ Complex / error-prone scripting | ❌ Blind file deletion (data loss) | ❌ Deletes or resets state database |
-| **6. Cryptographic Integrity Gate** | **PRAGMA integrity_check** (`INV-CRYPTO-06`) | ❌ None | ❌ None | ❌ None | ❌ None |
-| **7. Safe-Start Fallback & Launch Gating** | **Integrated** (`safe-start-for-codex`) | ❌ None | ❌ None | ❌ None | ❌ None |
-| **8. Asynchronous PySide6 Tray UI** | **Responsive QThread Architecture** | Basic Task Manager UI | ❌ Headless / CLI only | Heavy proprietary UI | Windows Store UI |
-| **9. MS Store AppX Resolution Path** | **Bounded Escalation & Diagnostics** | Terminate / Reset only | Manual PowerShell AppX commands | ❌ Unsupported | Full manual Store reinstall |
-| **10. Security SLA & Contract Tests** | **48h SLA & 487+ Pytest Suite (100% Green)** | N/A | ❌ No test harness | ❌ Proprietary closed-source | Closed-source binary |
+| Capability & Dimension | CareCenter for Codex |
+|---|---|
+| **1. 100% Local-First & Zero Egress** | **Full Guarantee** (`INV-LOCAL-01`, no telemetry) |
+| **2. Non-Elevation (`RunAsInvoker`)** | **User Space Only** (`INV-NOELEV-02`, no UAC) |
+| **3. Inactive Ghost & Zombie Reaping** | **Selective & Protected** (`INV-ISOLAT-03`) |
+| **4. CLI & Agent Session Immunity** | **Guaranteed** (`INV-SESSIM-04`, CLI shielded) |
+| **5. Atomic SQLite DB Maintenance** | **Full Backup + WAL Integrity** (`INV-ATOMIC-05`) |
+| **6. Cryptographic Integrity Gate** | **PRAGMA integrity_check** (`INV-CRYPTO-06`) |
+| **7. Safe-Start Fallback & Launch Gating** | **Integrated** (`safe-start-for-codex`) |
+| **8. Asynchronous PySide6 Tray UI** | **Responsive QThread Architecture** |
+| **9. MS Store AppX Resolution Path** | **Bounded Escalation & Diagnostics** |
+| **10. Security SLA & Contract Tests** | **48h SLA & 487+ Pytest Suite (100% Green)** |
 
 <a id="sec-07"></a><a id="sibling-ecosystem--partner-tools"></a><a id="geschwisterwerkzeuge--partner-oekosystem"></a><a id="geschwisterwerkzeuge--partner-ökosystem"></a>
 ## Sibling Ecosystem & Partner Tools
@@ -579,4 +567,4 @@ the direct-dependency inventory and its update scope are documented in
 This software and associated automation harnesses are provided free of charge without commercial consideration. In accordance with German statutory law (§ 521 BGB - *Gefälligkeitsrecht*), the liability of the author and contributors is strictly restricted to intent (*Vorsatz*) and gross negligence (*grobe Fahrlässigkeit*). The software is provided "as is", without warranty of any kind, express or implied.
 
 ### Security Response SLA
-Security vulnerability disclosures are coordinated under [`SECURITY.md`](SECURITY.md), providing a guaranteed 48-hour response acknowledgement and a 5-business-day triage commitment.
+Security vulnerability disclosures are coordinated under [`SECURITY.md`](SECURITY.md), providing a targeted 48-hour response acknowledgement and a 5-business-day triage goal.

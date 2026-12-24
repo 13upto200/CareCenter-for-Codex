@@ -5,17 +5,13 @@
 > Utilidad no oficial para la bandeja de Windows y CLI que mantiene saludable la aplicación de escritorio OpenAI Codex: repara inicios fallidos, elimina restos colgados y mantiene de forma segura la base de datos local de registros SQLite. Totalmente local, sin telemetría.
 
 [![CareCenter tests](https://github.com/13upto200/CareCenter-for-Codex/actions/workflows/tests.yml/badge.svg)](https://github.com/13upto200/CareCenter-for-Codex/actions/workflows/tests.yml)
-[![Pytest Status](https://img.shields.io/badge/Tests-513%20passed-brightgreen.svg)](https://github.com/13upto200/CareCenter-for-Codex)
 [![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](https://github.com/13upto200/CareCenter-for-Codex/releases)
 [![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-lightgrey.svg)](https://github.com/13upto200/CareCenter-for-Codex)
-[![Local-First](https://img.shields.io/badge/100%25%20Local--First-Zero--Egress-success.svg)](SECURITY.md)
 [![Security Policy](https://img.shields.io/badge/Security-Policy%20%7C%20Non--Elevation-informational.svg)](SECURITY.md)
-[![Security SLA](https://img.shields.io/badge/Security%20SLA-48h%20Response%20%7C%205d%20Triage-blue.svg)](SECURITY.md)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Attribution](https://img.shields.io/badge/Attribution-NOTICE-blue.svg)](NOTICE)
-[![Third-Party Audited](https://img.shields.io/badge/Third--Party%20Licenses-Audited-blue.svg)](THIRD_PARTY_LICENSES.md)
 [![Level 1 SBOM: Plain Text](https://img.shields.io/badge/Level%201%20SBOM-Plain%20Text-blue.svg)](THIRD_PARTY_LICENSES.txt)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20DE%20%7C%20ES-blueviolet.svg)](locales/)
 [![Icons](https://img.shields.io/badge/Icons-Multi--Layer%20ICO%20%7C%20PWA-informational.svg)](assets/)
@@ -24,7 +20,6 @@
 [![Umbrella open-bricks](https://img.shields.io/badge/Umbrella-open--bricks-blue.svg)](https://github.com/open-bricks)
 [![AI Indexing](https://img.shields.io/badge/LLM--Ready-llms.txt-blueviolet.svg)](llms.txt)
 [![Audit](https://img.shields.io/badge/Last--Checked-2026--10--30-informational.svg)](CHANGELOG.md)
-[![Verified](https://img.shields.io/badge/Verified-2026--10--30-brightgreen.svg)](CHANGELOG.md)
 
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
@@ -45,7 +40,7 @@ Las notas de auditoría local como `BEFUNDE.md` y los archivos de estado tempora
 - [3. Secuencia completa del ciclo de vida](#secuencia-completa-del-ciclo-de-vida)
 - [4. Capacidades clave e invariantes de seguridad](#capacidades-clave-e-invariantes-de-seguridad)
 - [5. Perfiles destinatarios y detectabilidad](#perfiles-destinatarios-y-detectabilidad)
-- [6. Matriz comparativa y alternativas](#matriz-comparativa-y-alternativas)
+- [6. Características de un vistazo](#matriz-comparativa-y-alternativas)
 - [7. Herramientas hermanas y ecosistema asociado](#herramientas-hermanas-y-ecosistema-asociado)
 - [8. Características](#caracteristicas)
 - [9. Captura de pantalla](#captura-de-pantalla)
@@ -247,28 +242,21 @@ CareCenter for Codex está diseñado para cuatro grupos principales de usuarios 
 | **3. Defensores de privacidad y Local-First** | Desarrolladores conscientes de la seguridad que exigen control total de sus datos y límites estrictos de ejecución local. | Limpiadores de terceros con telemetría, controladores invasivos y dependencias opacas en la nube. | Arquitectura estricta Zero-Egress (`INV-LOCAL-01`), sin tráfico de red, con VACUUM y puntos de control WAL de SQLite transparentes. |
 | **4. Soporte de TI y administradores de sistemas** | Profesionales de TI que administran estaciones de trabajo de desarrollo con aplicaciones de Microsoft Store en Windows. | Estados de paquetes AppX dañados, saturación del almacén de hilos (`state_5.sqlite`) y procesos huérfanos en segundo plano. | Escalación acotada de reparación de Store, instantáneas de base de datos pre-mutación (`INV-ATOMIC-05`) y comprobantes de inicio auditables. |
 
-#### Palabras clave de búsqueda y detectabilidad (High-Intent Keywords)
-- **Español:** `reparación openai codex windows`, `codex desktop no inicia`, `limpiar bloqueo singleton codex`, `terminar procesos colgados codex`, `mantenimiento sqlite codex vacuum`, `utilidad bandeja pyside6`, `guardián procesos segundo plano codex`, `utilidad local sin telemetría`
-- **Inglés:** `openai codex repair windows`, `codex desktop failed to start`, `codex singleton lock cleanup`, `kill hung codex process`, `codex sqlite vacuum maintenance`, `pyside6 tray developer tools`, `codex desktop background reaper`, `local-first zero-telemetry tray`
-- **Alemán:** `OpenAI Codex Reparatur Windows`, `Codex Desktop startet nicht`, `Codex Singleton Lock bereinigen`, `hängende Codex Prozesse beenden`, `Codex SQLite Datenbank Wartung`, `PySide6 System Tray Werkzeug`, `Codex Hintergrundprozess Wächter`, `Lokal-Erstmals Desktop Werkzeug`
-
 <a id="sec-06"></a><a id="comparative-matrix--alternatives"></a><a id="vergleichsmatrix--alternativen"></a><a id="matriz-comparativa-y-alternativas"></a>
-## Matriz comparativa y alternativas
+## Características de un vistazo
 
-La siguiente matriz compara CareCenter for Codex con otros enfoques operativos en 10 dimensiones arquitectónicas y funcionales:
-
-| Función y dimensión | CareCenter for Codex | Administrador de tareas de Windows | Scripts ad-hoc (Batch/PS) | Limpiadores genéricos (CCleaner) | Reinstalación de Codex |
-|---|---|---|---|---|---|
-| **1. 100% Local-First y Zero-Egress** | **Garantía total** (`INV-LOCAL-01`, sin telemetría) | Herramienta offline, sin red | Dependiente del script, casi siempre local | ❌ Telemetría y nube integradas | Requiere descarga desde la nube |
-| **2. Sin privilegios (`RunAsInvoker`)** | **Espacio de usuario puro** (`INV-NOELEV-02`, sin UAC) | ⚠️ A menudo exige admin para apps de Store | ⚠️ A menudo exige UAC para forzar cierre | ❌ Requiere privilegios de administrador/UAC | ❌ Requiere permisos de admin o Store |
-| **3. Limpieza de procesos fantasma inactivos** | **Selectiva y protegida** (`INV-ISOLAT-03`) | ❌ Terminación manual indiscriminada | ❌ `taskkill /F` a ciegas interrumpe trabajo | ❌ Ignora estados de bloqueo | ❌ El proceso debe cerrarse primero |
-| **4. Inmunidad de sesión CLI y de agentes** | **Garantizada** (`INV-SESSIM-04`, CLI protegida) | ❌ Cierra procesos secundarios a ciegas | ❌ Cierra todos los procesos del mismo nombre | ❌ No distingue árboles de CLI/Node | ❌ Interrumpe todas las tareas activas |
-| **5. Mantenimiento atómico de base de datos SQLite** | **Copia completa + integridad WAL** (`INV-ATOMIC-05`) | ❌ Sin relación con bases de datos | ❌ Scripting complejo y propenso a errores | ❌ Borrado ciego de archivos (pérdida de datos)| ❌ Sobrescribe o borra la BD de estado |
-| **6. Comprobación criptográfica de integridad** | **PRAGMA integrity_check** (`INV-CRYPTO-06`) | ❌ Ninguna | ❌ Ninguna | ❌ Ninguna | ❌ Ninguna |
-| **7. Fallback Safe Start y control de inicio** | **Integrado** (`safe-start-for-codex`) | ❌ Ninguno | ❌ Ninguno | ❌ Ninguno | ❌ Ninguno |
-| **8. Interfaz asíncrona de bandeja en PySide6** | **Arquitectura QThread reactiva** | Vista básica del Administrador de tareas | ❌ Solo consola / headless | Interfaz pesada propietaria | Interfaz de Microsoft Store |
-| **9. Ruta de reparación AppX de MS Store** | **Escalación acotada y diagnóstico** | Solo finalizar / restablecer | Comandos manuales de PowerShell AppX | ❌ No compatible | Reinstalación completa desde Store |
-| **10. SLA de seguridad y pruebas de contrato** | **SLA de 48h y suite pytest 487+ (100% verde)** | No aplicable | ❌ Sin arnés de pruebas | ❌ Código cerrado propietario | Binario de código cerrado |
+| Función y dimensión | CareCenter for Codex |
+|---|---|
+| **1. 100% Local-First y Zero-Egress** | **Garantía total** (`INV-LOCAL-01`, sin telemetría) |
+| **2. Sin privilegios (`RunAsInvoker`)** | **Espacio de usuario puro** (`INV-NOELEV-02`, sin UAC) |
+| **3. Limpieza de procesos fantasma inactivos** | **Selectiva y protegida** (`INV-ISOLAT-03`) |
+| **4. Inmunidad de sesión CLI y de agentes** | **Garantizada** (`INV-SESSIM-04`, CLI protegida) |
+| **5. Mantenimiento atómico de base de datos SQLite** | **Copia completa + integridad WAL** (`INV-ATOMIC-05`) |
+| **6. Comprobación criptográfica de integridad** | **PRAGMA integrity_check** (`INV-CRYPTO-06`) |
+| **7. Fallback Safe Start y control de inicio** | **Integrado** (`safe-start-for-codex`) |
+| **8. Interfaz asíncrona de bandeja en PySide6** | **Arquitectura QThread reactiva** |
+| **9. Ruta de reparación AppX de MS Store** | **Escalación acotada y diagnóstico** |
+| **10. SLA de seguridad y pruebas de contrato** | **SLA de 48h y suite pytest 487+ (100% verde)** |
 
 <a id="sec-07"></a><a id="sibling-ecosystem--partner-tools"></a><a id="geschwisterwerkzeuge--partner-oekosystem"></a><a id="geschwisterwerkzeuge--partner-ökosystem"></a><a id="herramientas-hermanas-y-ecosistema-asociado"></a>
 ## Herramientas hermanas y ecosistema asociado
@@ -529,4 +517,4 @@ CareCenter for Codex se distribuye bajo la [Licencia MIT](LICENSE). PySide6 se u
 Este software y los arneses de automatización asociados se proporcionan de forma gratuita sin contraprestación comercial. De conformidad con la legislación civil alemana (§ 521 BGB - *Gefälligkeitsrecht*), la responsabilidad del autor y de los colaboradores queda estrictamente limitada al dolo (*Vorsatz*) y a la negligencia grave (*grobe Fahrlässigkeit*). El software se suministra "tal cual" ("as is"), sin garantías de ninguna clase, expresas o implícitas.
 
 ### SLA de respuesta de seguridad
-Las notificaciones de vulnerabilidades de seguridad se coordinan con arreglo a [`SECURITY.md`](SECURITY.md), con un tiempo de acuse de recibo garantizado de 48 horas y un compromiso de triaje máximo de 5 días hábiles.
+Las notificaciones de vulnerabilidades de seguridad se coordinan con arreglo a [`SECURITY.md`](SECURITY.md), con un tiempo de acuse de recibo previsto de 48 horas y un objetivo de triaje máximo de 5 días hábiles.

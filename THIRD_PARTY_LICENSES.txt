@@ -185,7 +185,7 @@ Notice: Core standard library modules (sqlite3, pathlib, subprocess, json, datac
 - INV-GRACE-07: PASS (Mandatory safety grace windows; 30-minute orphan age floor, 300-second empty thread floor)
 - INV-STAGGER-08: PASS (Staggered automation unpausing via Safe Start coordinator; configurable 60s pacing windows)
 - INV-NONDEST-09: PASS (Non-destructive Microsoft Store package repair escalation; no-admin -> admin suggestion -> Store PDP)
-- INV-SLA-10: PASS (Strict verification parity [487+ passed tests], 48-hour security response SLA, 5-business-day triage commitment)
+- INV-SLA-10: PASS (Strict verification parity [487+ passed tests], 48-hour security response SLA, 5-business-day triage goal)
 
 ---
 
