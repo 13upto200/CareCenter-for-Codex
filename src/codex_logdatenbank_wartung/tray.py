@@ -15,6 +15,7 @@ Zwei Modi (ein Tray):
 from __future__ import annotations
 
 import contextlib
+import logging
 import sys
 from pathlib import Path
 from typing import cast
@@ -523,6 +524,11 @@ class TrayController(QObject):
         self.fast_loop_due_pending = False
         self._schedule_fast_loop_timer()
 
+    def _keep_fast_loop_running(self) -> None:
+        """The timer fires once per arming: a blocked or failed cycle would otherwise be the last one."""
+        if hasattr(self, "fast_loop_timer") and not self.fast_loop_timer.isActive():
+            self._schedule_fast_loop_timer()
+
     def _apply_fast_loop_timer(self) -> None:
         if not hasattr(self, "fast_loop_timer"):
             return
@@ -600,6 +606,7 @@ class TrayController(QObject):
             return
         if self._manual_action_busy():
             self.fast_loop_due_pending = True
+            self._keep_fast_loop_running()
             self.tray.showMessage(
                 t("fast_loop_toast_title"),
                 t("fast_loop_skipped_busy"),
@@ -654,6 +661,8 @@ class TrayController(QObject):
         self.window.set_result(result.to_text())
         if result.loop_counter_reset_allowed:
             self._reset_fast_loop_timer()
+        else:
+            self._keep_fast_loop_running()
         icon = (
             QSystemTrayIcon.MessageIcon.Information
             if result.status == "ok"
@@ -738,8 +747,8 @@ class TrayController(QObject):
         self.window.set_progress(100, t("done"), False)
         self.window.set_state(message)
 
-        if outcome == "needs_store_reinstall":
-            self.window.set_result(t("repair_reinstall_hint"))
+        if outcome in {"needs_store_reinstall", "failed"}:
+            self.window.set_result(t("repair_reinstall_hint") if outcome != "failed" else "")
             icon = QSystemTrayIcon.MessageIcon.Warning
         else:  # ok / already_running
             self.window.set_result("")
@@ -1088,7 +1097,9 @@ class TrayController(QObject):
 
     def on_diagnosis_finished(self, report: object) -> None:
         """Zeigt den Befund — wieder im GUI-Thread (Signal)."""
-        if report.zombie_main_pids or report.stale_lockfile or not report.codex_exe_present:
+        if isinstance(report, str):  # der Lauf ist gescheitert (Fehlertext)
+            text = f"{t('maintenance_done_failed')} {report}"
+        elif report.zombie_main_pids or report.stale_lockfile or not report.codex_exe_present:
             text = t("diagnosis_start_blocker", status=report.status)
         elif report.status != "ok":
             text = t("diagnosis_findings", count=len(report.issues), status=report.status)
@@ -1421,6 +1432,12 @@ class TrayController(QObject):
 
     def on_config_audit_finished(self, payload: object) -> None:
         """Zeigt das Audit-Ergebnis — laeuft wieder im GUI-Thread (Signal)."""
+        if isinstance(payload, str):  # der Lauf ist gescheitert (Fehlertext)
+            self.window.set_progress(100, t("audit_done"), False)
+            self.window.set_state(t("maintenance_done_failed"))
+            self.window.set_result(payload)
+            self.show_window()
+            return
         report, cycle = payload  # type: ignore[misc]
         self.window.set_progress(100, t("audit_done"), False)
         fixed_mcp = cycle.mcp_fixed
@@ -1541,6 +1558,11 @@ class TrayController(QObject):
             self.watchdog_worker = None
 
 
+def _log_qt_message(kind: object, _context: object, message: str) -> None:
+    """Qt names its reason right before it aborts the process; a windowless app would lose it."""
+    logging.getLogger("CareCenterForCodex").warning("Qt %s: %s", getattr(kind, "name", kind), message)
+
+
 def run_tray(config_path: Path) -> int:
     # Eigene AppUserModelID -> Windows-Benachrichtigungen (Toasts) erscheinen zuverlässiger.
     if sys.platform == "win32":
@@ -1563,6 +1585,12 @@ def run_tray(config_path: Path) -> int:
     if not guard.acquire():
         return 0
 
+    from PySide6.QtCore import qInstallMessageHandler
+
+    from .runtime.app_logging import watch_crashes
+
+    last_crash = watch_crashes()
+    qInstallMessageHandler(_log_qt_message)
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     icon = _app_icon()
@@ -1576,6 +1604,12 @@ def run_tray(config_path: Path) -> int:
         t("tray_start_message"),
         QSystemTrayIcon.MessageIcon.Information, 4000,
     )
+    if last_crash is not None:
+        tray.showMessage(
+            "CareCenter",
+            t("last_run_crashed", path=last_crash),
+            QSystemTrayIcon.MessageIcon.Warning, 10000,
+        )
     exit_code = app.exec()
     controller.deleteLater()
     guard.release()

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A failed run no longer stops all later maintenance (T-20261219-402132130) on 2026-12-24:
+  - The loop timer fires once per arming and was re-armed only after a fully successful cycle. One blocked or failed cycle (or one that met a busy app) was silently the last one. It now stays scheduled at the chosen interval.
+  - A background run that raised (for example while the process list could not be read) never reported back: the tray stayed "running", skipped every later run and paused the watchdog. Every run now ends with a failed result that names the error.
+  - A hard abort leaves the Python stacks in `logs/crash.log`, Qt messages go to `app.log`, and the next start says that the last run crashed and where the report is. The cause of the crash on 2026-12-19 (`0xc0000409` in `ucrtbase.dll`, almost no free memory) is not proven.
+  - Tests: `tests/test_tray_failure_paths.py`.
+
 - Automation control no longer treats an empty or id-less `automation.toml` as a readable record (T-20261107-490692877) on 2026-11-07:
   - A truncated file parses as valid TOML. It used to count as a record with status `UNKNOWN`, and `activate-all` would have written `status = "ACTIVE"` into it, "repairing" a broken definition with a status. Now an empty file, a file with only a comment or whitespace, a missing, empty or non-string `id`, and an `id` that differs from the folder name are unparseable with their own message (`empty`, `missing id`, `id mismatch`). Pause, restore and activate-all never write into them; `_set_status()` checks the file again right before writing.
   - `find_automation_anomalies()` reports empty and id-less files as unreadable too; an `id` that differs from the folder name stays a normal finding there (duplicate-id detection).

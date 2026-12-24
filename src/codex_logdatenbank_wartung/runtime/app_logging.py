@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import contextlib
+import faulthandler
 import logging
 import logging.handlers
 import sys
 import threading
+from datetime import datetime
 from pathlib import Path
+from typing import IO
 
 from ..config import DEFAULT_DATA_DIR_NAME, local_root
 
@@ -109,6 +112,31 @@ def install_crash_handler(app_slug: str = DEFAULT_DATA_DIR_NAME) -> None:
         )
 
     threading.excepthook = _thread_hook
+
+
+_crash_file: IO[str] | None = None  # faulthandler writes to the open file; it must outlive this call
+# faulthandler also notes Windows exceptions that a library handles itself; only these end the process
+_FATAL = ("Fatal Python error", "access violation", "stack overflow")
+
+
+def watch_crashes(app_slug: str = DEFAULT_DATA_DIR_NAME) -> Path | None:
+    """Let a hard abort (Qt, C++, out of memory) leave the Python stacks in ``crash.log``.
+
+    Returns the report of the previous run if that one ended so. Call it once, after the single-instance check.
+    """
+    global _crash_file
+    report = None
+    try:
+        current = log_dir(app_slug) / "crash.log"
+        current.parent.mkdir(parents=True, exist_ok=True)
+        if current.exists() and any(mark in current.read_text("utf-8", "replace") for mark in _FATAL):
+            stamp = datetime.fromtimestamp(current.stat().st_mtime).strftime("%Y%m%d-%H%M%S")
+            report = current.replace(current.with_name(f"crash-{stamp}.log"))
+        _crash_file = current.open("w", encoding="utf-8")
+        faulthandler.enable(_crash_file, all_threads=True)
+    except OSError:  # no report is no reason not to start
+        logging.getLogger(app_slug).exception("Absturzprotokoll nicht verfuegbar.")
+    return report
 
 
 def start(level: int = logging.INFO, app_slug: str = DEFAULT_DATA_DIR_NAME) -> Path:

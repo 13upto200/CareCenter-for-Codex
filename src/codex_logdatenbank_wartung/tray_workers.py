@@ -7,12 +7,15 @@ in separaten QThreads gemäß APP-RUNTIME-STANDARD 5c.
 from __future__ import annotations
 
 import contextlib
+import functools
+import logging
 import time
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from threading import Event
-from typing import cast
+from types import SimpleNamespace
+from typing import Any, cast
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
@@ -21,6 +24,8 @@ from .config import MaintenanceConfig
 from .health import diagnose, repair_start
 from .i18n import t
 from .orchestrator import (
+    AutoMaintainResult,
+    FastLoopCycleResult,
     Mode,
     auto_maintain,
     fast_maintenance_loop_cycle,
@@ -43,6 +48,34 @@ __all__ = [
     "WatchdogWorker",
 ]
 
+
+def _always_finishes(failed: Callable[[Any, str], object]) -> Callable[[Callable[[Any], None]], Callable[[Any], None]]:
+    """A run that raises still emits ``finished``, with ``failed(worker, text)`` as its result.
+
+    Without it the thread never ends and the tray stays "running": every later maintenance and loop cycle is
+    skipped as busy and the watchdog pauses, until the app is restarted.
+    """
+
+    def wrap(run: Callable[[Any], None]) -> Callable[[Any], None]:
+        @functools.wraps(run)
+        def guarded(self: Any) -> None:
+            try:
+                run(self)
+            except Exception as exc:  # noqa: BLE001 -- the result carries the error
+                logging.getLogger(__name__).exception("%s failed", type(self).__name__)
+                self.finished.emit(failed(self, f"{type(exc).__name__}: {exc}"))
+
+        return guarded
+
+    return wrap
+
+
+def _failed_loop(worker: Any, text: str) -> FastLoopCycleResult:
+    result = FastLoopCycleResult(status="failed", dry_run=False, interval_hours=worker.interval_hours)
+    result.add("CareCenter", "failed", text)
+    return result
+
+
 class AutoMaintainWorker(QObject):
     progress = Signal(object)  # AutoProgress
     finished = Signal(object)  # AutoMaintainResult
@@ -59,6 +92,7 @@ class AutoMaintainWorker(QObject):
     def _sleep(self, seconds: float) -> None:
         self._cancel_requested.wait(max(0.0, seconds))
 
+    @_always_finishes(lambda w, text: AutoMaintainResult("failed", w.mode, False, text))
     def run(self) -> None:
         result = auto_maintain(
             self.config,
@@ -88,6 +122,7 @@ class FastLoopWorker(QObject):
     def _sleep(self, seconds: float) -> None:
         self._cancel_requested.wait(max(0.0, seconds))
 
+    @_always_finishes(_failed_loop)
     def run(self) -> None:
         result = fast_maintenance_loop_cycle(
             self.config,
@@ -107,6 +142,7 @@ class RepairWorker(QObject):
         super().__init__()
         self.config = config
 
+    @_always_finishes(lambda w, text: SimpleNamespace(status="failed"))
     def run(self) -> None:
         result = repair_start(self.config, execute=True, trigger="tray", write_log=True)
         self.finished.emit(result)
@@ -115,6 +151,7 @@ class RepairWorker(QObject):
 class StoreRepairWorker(QObject):
     finished = Signal(object)
 
+    @_always_finishes(lambda w, text: SimpleNamespace(status="failed"))
     def run(self) -> None:
         # Sichere, nicht-destruktive Kombi: Store-Cache leeren + Paket neu registrieren.
         repair_store_codex(level="wsreset", execute=True)
@@ -125,6 +162,7 @@ class StoreRepairWorker(QObject):
 class SafeStartInstallWorker(QObject):
     finished = Signal(object)
 
+    @_always_finishes(lambda w, text: SimpleNamespace(status="failed", to_text=lambda: text))
     def run(self) -> None:
         from .safe_start_integration import install_safe_start_package
 
@@ -140,6 +178,7 @@ class AutomationControlWorker(QObject):
         self.config = config
         self.action = action
 
+    @_always_finishes(lambda w, text: SimpleNamespace(status="failed", action=w.action, errors=[text]))
     def run(self) -> None:
 
         from .automation_control import run_automation_action
@@ -345,6 +384,7 @@ class StartRepairWorker(QObject):
         super().__init__()
         self.config = config
 
+    @_always_finishes(lambda w, text: {"outcome": "failed", "reaped": 0, "message": text})
     def run(self) -> None:
 
         from .orchestrator import default_launcher
@@ -430,6 +470,7 @@ class NormalStartWorker(QObject):
         super().__init__()
         self.config = config
 
+    @_always_finishes(lambda w, text: {"ok": False, "message": text})
     def run(self) -> None:
 
         from .orchestrator import default_launcher
@@ -489,6 +530,7 @@ class DiagnosisWorker(QObject):
         super().__init__()
         self.config = config
 
+    @_always_finishes(lambda w, text: text)
     def run(self) -> None:
         self.finished.emit(diagnose(self.config))
 
@@ -509,6 +551,7 @@ class ConfigAuditWorker(QObject):
         super().__init__()
         self.config = config
 
+    @_always_finishes(lambda w, text: text)
     def run(self) -> None:
         from .config_audit import run_manual_audit
         from .health import diagnose
