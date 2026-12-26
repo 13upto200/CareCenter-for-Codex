@@ -464,8 +464,10 @@ def fast_maintenance_loop_cycle(
     faellig wird.
     """
     from .automation_control import (
+        AutomationControlResult,
         activate_carecenter_paused_automations,
         pause_active_automations,
+        verify_pause,
     )
     from .health import default_tree_killer
 
@@ -592,13 +594,13 @@ def fast_maintenance_loop_cycle(
         return result
 
     emit("loop-pause", t("fast_loop_pause"), 70, True)
-    paused = pause_fn() if pause_fn is not None else pause_active_automations(config)
+    paused = pause_fn() if pause_fn is not None else pause_active_automations(config, defer_verify=True)
     pause_status = str(getattr(paused, "status", "ok"))
     result.paused_automations = int(getattr(paused, "changed_count", 0))
     result.add(
         "Automatisierungen pausieren",
         pause_status,
-        f"{result.paused_automations} aktive Automatisierung(en) ausgeschaltet.",
+        f"{result.paused_automations} lokale Pausen geschrieben.",
     )
 
     emit("loop-restart", t("fast_loop_restart"), 78, True)
@@ -622,10 +624,19 @@ def fast_maintenance_loop_cycle(
             t("auto_restart_warn", seconds=config.restart_verify_seconds, message=message).strip(),
         )
 
+    # Codex was stopped for maintenance. Give it a chance to import the
+    # offline pause before releasing the first job. Never report an
+    # unconfirmed cycle as healthy or reset the interval on that basis.
+    if isinstance(paused, AutomationControlResult) and paused.requires_registry:
+        verify_pause(config, paused)
+        pause_status = paused.status
+        result.add("Pausen prüfen", pause_status,
+                   " ".join(paused.errors[:3]) or "Pausen geprüft.")
     emit("loop-restore", t("fast_loop_restore"), 86, True)
     restored = restore_fn() if restore_fn is not None else activate_carecenter_paused_automations(
         config,
         staggered=True,
+        require_registry=isinstance(paused, AutomationControlResult) and paused.requires_registry,
         delay_seconds=60,
         sleeper=sleeper,
     )
@@ -634,7 +645,8 @@ def fast_maintenance_loop_cycle(
     result.add(
         "Automatisierungen aktivieren",
         restore_status,
-        f"{result.restored_automations} zuvor aktive Automatisierung(en) gestaffelt aktiviert.",
+        f"{result.restored_automations} gestaffelte Freigaben geschrieben. "
+        + " ".join(getattr(restored, "errors", [])[:3]),
     )
 
     statuses = {pause_status, restore_status}

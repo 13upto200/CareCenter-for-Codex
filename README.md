@@ -7,9 +7,10 @@
 Use `CareCenterForCodex.exe --diagnose` for a one-shot report in the CareCenter
 logs folder without starting the tray or executing repairs. Embedded runtime
 helpers including `exec-server` are excluded from Electron main-process repair.
-On SQLite profiles CareCenter compares scheduler registrations and local
-definitions read-only. Manage schedules, read state and archiving in Codex
-Desktop in the intended account. Counts refer to the configured data directory.
+CareCenter can pause and restore local automations even when Desktop uses
+SQLite. It changes local TOML definitions and verifies the scheduler through
+read-only queries. Manage account-bound jobs in Desktop. See the
+[compatibility decision and regression tests](docs/local-automation-control.md).
 
 > Unofficial Windows tray & CLI utility that keeps the OpenAI Codex desktop app healthy — repairs failed starts, removes hung leftovers, and safely maintains the local SQLite log database. Fully offline, no telemetry.
 

@@ -117,6 +117,7 @@ class AutomationControlResult:
     action: AutomationAction
     status: str
     target_count: int = 0
+    requires_registry: bool = False
     changed_ids: list[str] = field(default_factory=list)
     skipped_ids: list[str] = field(default_factory=list)
     missing_ids: list[str] = field(default_factory=list)
@@ -426,6 +427,8 @@ def _append_event(config: MaintenanceConfig, result: AutomationControlResult) ->
 def _set_status(record: AutomationRecord, status: str) -> bool:
     data = _read_automation(record.path)  # erneut pruefen: die Datei kann seit dem Scan abgeschnitten worden sein
     current = _quoted_string(data.get("status")).strip().upper()
+    if data["id"] != record.id or current != record.status:
+        raise AutomationDefinitionError("Definition wurde während des Vorgangs geändert.")
     if current == status.strip().upper():
         return False
     data["status"] = status
@@ -450,25 +453,23 @@ def _record_unparseable(
 
 
 def _activate_records(
+    config: MaintenanceConfig,
     records: list[AutomationRecord],
     *,
-    action: AutomationAction,
+    result: AutomationControlResult,
     staggered: bool,
     delay_seconds: int,
     sleeper: Sleeper,
     progress: ProgressCallback | None,
     unparseable: list[UnparseableAutomation] | None = None,
 ) -> AutomationControlResult:
-    result = AutomationControlResult(
-        action=action,
-        status="ok",
-        target_count=len(records),
-        delay_seconds=delay_seconds if staggered else 0,
-    )
+    result.target_count = len(records)
+    result.delay_seconds = delay_seconds if staggered else 0
     targets = [record for record in records if record.status != ACTIVE]
     total = len(targets)
     for index, record in enumerate(targets, start=1):
         try:
+            _check_local(config, record, required=result.requires_registry)
             changed = _set_status(record, ACTIVE)
         except _UNREADABLE as exc:
             result.errors.append(f"{record.id}: {exc}")
@@ -484,6 +485,9 @@ def _activate_records(
 
     already_active = [record.id for record in records if record.status == ACTIVE]
     result.skipped_ids.extend(already_active)
+    result.errors.extend(_verify_scheduler(
+        config, result.changed_ids + already_active, ACTIVE, required=result.requires_registry
+    ))
     _record_unparseable(result, unparseable or [])
     if result.errors:
         result.status = "partial" if result.changed_ids else "failed"
@@ -527,30 +531,108 @@ def native_summary(config: MaintenanceConfig) -> tuple[str, bool]:
     )
 
 
-def _native_guard(config: MaintenanceConfig, action: AutomationAction) -> AutomationControlResult | None:
-    if native_registry(config).exists() or (config.codex_home / ".codex-global-state.sqlite").exists():
-        return AutomationControlResult(
-            action=action, status="failed",
-            errors=["Bitte Automationen im gewünschten Profil direkt in Codex Desktop verwalten. "
-                    "CareCenter ändert weder die lokale Registrierung noch die TOML-Dateien."],
-        )
-    return None
+# Desktop 26.1218 keeps LOCAL automation.toml definitions alongside its SQLite
+# scheduler. Presence of codex.db is NOT an ownership signal (regression 1c16102).
+# See docs/local-automation-control.md and tests/test_local_scheduler.py.
+# Codex alone computes next_run_at and writes SQLite. Never emulate that here.
+_VERIFY_ATTEMPTS = 11
 
 
-def pause_active_automations(config: MaintenanceConfig) -> AutomationControlResult:
-    if blocked := _native_guard(config, "pause-active"):
-        return blocked
+def _local_rows(config: MaintenanceConfig) -> dict[str, tuple[str, int | None]] | None:
+    """None means TOML-only. An unreadable or ambiguous profile is never TOML-only."""
+    path = native_registry(config)
+    try:
+        if not path.exists():
+            if (config.codex_home / ".codex-global-state.sqlite").exists():
+                raise AutomationDefinitionError("Codex-Register fehlt. Profil nicht eindeutig.")
+            return None
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
+            rows = db.execute(
+                "SELECT id, status, next_run_at, account_id, user_id, installation_id, "
+                "legacy_automation_id, remote_host FROM automations"
+            ).fetchall()
+    except (OSError, sqlite3.Error) as exc:
+        raise AutomationDefinitionError("Codex-Register nicht lesbar oder unbekanntes Schema.") from exc
+
+    # A migrated row may shadow a local file under its old ID.
+    shadowed = {row[6] for row in rows if row[6] is not None}
+    if len({row[0] for row in rows}) != len(rows):
+        raise AutomationDefinitionError("Mehrdeutige IDs im Codex-Register.")
+    return {
+        key: (status, due)
+        for key, status, due, *owner in rows
+        if key not in shadowed and all(value is None for value in owner)
+        and status in (ACTIVE, PAUSED)
+    }
+
+
+def _check_local(config: MaintenanceConfig, record: AutomationRecord, *, required: bool) -> None:
+    # Recheck just before each write. A staggered restore may take hours.
+    rows = _local_rows(config)
+    if rows is None:
+        if required:
+            raise AutomationDefinitionError("Codex-Register nicht mehr verfügbar.")
+        return
+    if record.id not in rows or record.status not in (ACTIVE, PAUSED):
+        raise AutomationDefinitionError("Keine eindeutige lokale Codex-Automation.")
+    if rows[record.id][0] != record.status:
+        raise AutomationDefinitionError("TOML und Codex-Status weichen ab. Erneut synchronisieren.")
+
+
+def _verify_scheduler(
+    config: MaintenanceConfig, ids: list[str], expected: str, *, required: bool = True
+) -> list[str]:
+    """Bounded batch readback. A file change alone cannot confirm scheduler state."""
+    if not ids:
+        return []
+    for attempt in range(_VERIFY_ATTEMPTS):
+        try:
+            rows = _local_rows(config)
+        except AutomationDefinitionError as exc:
+            return [f"{key}: {exc}" for key in ids]
+        if rows is None:
+            return [f"{key}: Codex-Register fehlt." for key in ids] if required else []
+        pending = []
+        for key in ids:
+            status, due = rows.get(key, ("", None))
+            if status != expected or (expected == ACTIVE) != (due is not None):
+                pending.append(key)
+        if not pending:
+            return []
+        if attempt + 1 < _VERIFY_ATTEMPTS:
+            time.sleep(0.5)
+    return [f"{key}: Codex hat {expected} und den Zeitplan noch nicht bestätigt." for key in pending]
+
+
+def _begin_action(
+    config: MaintenanceConfig, action: AutomationAction, *, require_registry: bool = False
+) -> AutomationControlResult:
+    # Remember the FIRST observation. A missing registry after a scan or restart
+    # is loss of ownership evidence, never permission to fall back to TOML-only.
+    result = AutomationControlResult(action=action, status="ok", requires_registry=require_registry)
+    try:
+        if _local_rows(config) is not None:
+            result.requires_registry = True
+        elif require_registry:
+            raise AutomationDefinitionError("Codex-Register nach Neustart nicht verfügbar.")
+    except AutomationDefinitionError as exc:
+        result.status = "failed"
+        result.errors.append(str(exc))
+    return result
+
+
+def pause_active_automations(config: MaintenanceConfig, *, defer_verify: bool = False) -> AutomationControlResult:
+    result = _begin_action(config, "pause-active")
+    if result.errors:
+        return result
     records, unparseable = scan_automations(config)
     active_records = [record for record in records if record.status == ACTIVE]
-    result = AutomationControlResult(
-        action="pause-active",
-        status="ok",
-        target_count=len(active_records),
-    )
+    result.target_count = len(active_records)
     initial_ids = set(load_carecenter_paused_ids(config))
     carecenter_ids = set(initial_ids)
     for record in active_records:
         try:
+            _check_local(config, record, required=result.requires_registry)
             if _set_status(record, PAUSED):
                 result.changed_ids.append(record.id)
                 carecenter_ids.add(record.id)
@@ -563,8 +645,22 @@ def pause_active_automations(config: MaintenanceConfig) -> AutomationControlResu
         result.status = "partial" if result.changed_ids else "failed"
     if result.changed_ids or carecenter_ids != initial_ids:
         _save_carecenter_paused_ids(config, carecenter_ids)
+    if defer_verify and result.changed_ids and result.requires_registry:
+        result.status = "pending" if not result.errors else "partial"
+    else:
+        verify_pause(config, result)
     _append_event(config, result)
     return result
+
+
+def verify_pause(config: MaintenanceConfig, result: AutomationControlResult) -> None:
+    result.errors.extend(_verify_scheduler(
+        config, result.changed_ids, PAUSED, required=result.requires_registry
+    ))
+    if result.errors:
+        result.status = "partial" if result.changed_ids else "failed"
+    elif result.status == "pending":
+        result.status = "ok"
 
 
 def activate_carecenter_paused_automations(
@@ -574,9 +670,12 @@ def activate_carecenter_paused_automations(
     delay_seconds: int = 60,
     sleeper: Sleeper = time.sleep,
     progress: ProgressCallback | None = None,
+    require_registry: bool = False,
 ) -> AutomationControlResult:
-    if blocked := _native_guard(config, "restore-ccc-staggered" if staggered else "restore-ccc"):
-        return blocked
+    action: AutomationAction = "restore-ccc-staggered" if staggered else "restore-ccc"
+    result = _begin_action(config, action, require_registry=require_registry)
+    if result.errors:
+        return result
     records, unparseable = scan_automations(config)
     by_id = {record.id: record for record in records}
     carecenter_ids = set(load_carecenter_paused_ids(config))
@@ -584,10 +683,10 @@ def activate_carecenter_paused_automations(
     # Eine unlesbare Definition ist nicht "fehlend": ihre ID bleibt gemerkt (siehe ``failed`` unten).
     missing_ids = sorted(carecenter_ids - set(by_id) - {item.id for item in unparseable})
     target_records = [by_id[item] for item in target_ids if item in by_id]
-    action: AutomationAction = "restore-ccc-staggered" if staggered else "restore-ccc"
     result = _activate_records(
+        config,
         target_records,
-        action=action,
+        result=result,
         staggered=staggered,
         delay_seconds=delay_seconds,
         sleeper=sleeper,
@@ -595,6 +694,9 @@ def activate_carecenter_paused_automations(
         unparseable=unparseable,
     )
     result.missing_ids = missing_ids
+    if missing_ids and result.requires_registry:
+        result.errors.extend(f"{key}: Lokale Definition fehlt." for key in missing_ids)
+        result.status = "partial" if result.changed_ids else "failed"
     completed = set(result.changed_ids) | set(result.skipped_ids) | set(missing_ids)
     failed = {
         error.split(":", 1)[0]
@@ -618,12 +720,14 @@ def activate_all_automations(
     progress: ProgressCallback | None = None,
 ) -> AutomationControlResult:
     action: AutomationAction = "activate-all-staggered" if staggered else "activate-all"
-    if blocked := _native_guard(config, action):
-        return blocked
+    result = _begin_action(config, action)
+    if result.errors:
+        return result
     records, unparseable = scan_automations(config)
     result = _activate_records(
+        config,
         records,
-        action=action,
+        result=result,
         staggered=staggered,
         delay_seconds=delay_seconds,
         sleeper=sleeper,

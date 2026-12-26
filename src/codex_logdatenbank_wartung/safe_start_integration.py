@@ -17,7 +17,16 @@ from types import ModuleType
 
 import tomlkit
 
-from .automation_control import _atomic_write_bytes, _atomic_write_json
+from .automation_control import (
+    ACTIVE,
+    _atomic_write_bytes,
+    _atomic_write_json,
+    _check_local,
+    _local_rows,
+    _set_status,
+    _verify_scheduler,
+    scan_automations,
+)
 from .config import MaintenanceConfig
 
 SAFE_START_PACKAGE_SPEC = (
@@ -594,13 +603,12 @@ def restore_safe_start_latest(
 ) -> SafeStartRestoreResult:
     """Gib Automatisierungen zurück, die Safe Start im letzten Snapshot pausiert hat."""
     latest_path = config.safe_start_state_dir / "latest.json"
-    if any((config.codex_home / name).exists() for name in (
-        ".codex-global-state.sqlite", "sqlite/codex.db",
-    )):
+    try:
+        native = _local_rows(config) is not None
+    except ValueError as exc:
         return SafeStartRestoreResult(
             status="failed", latest_path=str(latest_path), snapshot_path=None,
-            message="Natives Profil erkannt. Bitte Automationen in Codex Desktop verwalten.",
-            dry_run=dry_run,
+            message=str(exc), dry_run=dry_run,
         )
     snapshot = _load_json(latest_path)
     if not snapshot:
@@ -625,6 +633,8 @@ def restore_safe_start_latest(
         result.status = "nothing-to-do"
         result.message = "Der letzte Safe-Start-Snapshot enthält keine zurückzugebenden Automatisierungen."
 
+    # A snapshot path alone cannot establish ownership in a mixed profile.
+    local = {item.id: item for item in scan_automations(config)[0]} if native else {}
     for row in rows:
         automation_id = str(row.get("id") or row.get("name") or "unknown")
         path_text = str(row.get("path") or "")
@@ -636,8 +646,15 @@ def restore_safe_start_latest(
             result.missing_ids.append(automation_id)
             continue
         try:
-            changed = False if dry_run else _set_automation_toml_status(path, "ACTIVE")
-        except (OSError, tomlkit.exceptions.ParseError) as exc:
+            if native:
+                record = local.get(automation_id)
+                if record is None or record.path != path:
+                    raise ValueError("Keine passende lokale Definition im Profil.")
+                _check_local(config, record, required=True)
+                changed = False if dry_run else _set_status(record, ACTIVE)
+            else:
+                changed = False if dry_run else _set_automation_toml_status(path, ACTIVE)
+        except (OSError, ValueError, tomlkit.exceptions.TOMLKitError) as exc:
             result.errors.append(f"{automation_id}: {exc}")
             continue
         if dry_run or changed:
@@ -645,6 +662,8 @@ def restore_safe_start_latest(
         else:
             result.skipped_ids.append(automation_id)
 
+    if native and not dry_run:
+        result.errors.extend(_verify_scheduler(config, result.restored_ids + result.skipped_ids, ACTIVE))
     if result.errors:
         result.status = (
             "partial"
