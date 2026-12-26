@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Restored local automation pause, staggered resume and Safe Start recovery on
+  compatible SQLite profiles. Unconfirmed scheduler updates are reported.
+  See [local automation control](docs/local-automation-control.md).
+
 - A failed run no longer stops all later maintenance (T-20261219-402132130) on 2026-12-24:
   - The loop timer fires once per arming and was re-armed only after a fully successful cycle. One blocked or failed cycle (or one that met a busy app) was silently the last one. It now stays scheduled at the chosen interval.
   - A background run that raised (for example while the process list could not be read) never reported back: the tray stayed "running", skipped every later run and paused the watchdog. Every run now ends with a failed result that names the error.
