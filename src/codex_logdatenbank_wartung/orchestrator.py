@@ -636,6 +636,7 @@ def fast_maintenance_loop_cycle(
     restored = restore_fn() if restore_fn is not None else activate_carecenter_paused_automations(
         config,
         staggered=True,
+        require_registry=isinstance(paused, AutomationControlResult) and paused.requires_registry,
         delay_seconds=60,
         sleeper=sleeper,
     )

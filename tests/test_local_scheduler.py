@@ -165,3 +165,39 @@ def test_real_loop_waits_for_import_before_first_release(local, monkeypatch):
     assert result.paused_automations == result.restored_automations == 2
     assert delays.count(60) == 1
     assert control.load_automations(local)[2].status == "PAUSED"
+
+
+@pytest.mark.parametrize("action", ["pause-active", "restore-ccc", "activate-all"])
+def test_profile_cannot_change_during_scan(local, monkeypatch, action):
+    with closing(sqlite3.connect(control.native_registry(local))) as conn:
+        conn.execute("UPDATE automations SET account_id='nonlocal'")
+        conn.commit()
+    control._save_carecenter_paused_ids(local, {"manual"})
+    scan = control.scan_automations
+    before = scan(local)
+
+    def lose_registry(config):
+        control.native_registry(config).unlink()
+        (config.codex_home / ".codex-global-state.sqlite").unlink()
+        return before
+
+    monkeypatch.setattr(control, "scan_automations", lose_registry)
+    result = control.run_automation_action(local, action)
+    assert result.status == "failed"
+    assert not result.changed_ids
+    assert scan(local) == before
+    assert control.load_carecenter_paused_ids(local) == ["manual"]
+
+
+def test_restore_inherits_sqlite_requirement_from_pause(local):
+    paused = control.pause_active_automations(local, defer_verify=True)
+    sync(local)
+    control.verify_pause(local, paused)
+    control.native_registry(local).unlink()
+    (local.codex_home / ".codex-global-state.sqlite").unlink()
+    restored = control.activate_carecenter_paused_automations(
+        local, require_registry=paused.requires_registry
+    )
+    assert restored.status == "failed"
+    assert control.load_carecenter_paused_ids(local) == ["a", "b"]
+    assert all(r.status == "PAUSED" for r in control.load_automations(local))

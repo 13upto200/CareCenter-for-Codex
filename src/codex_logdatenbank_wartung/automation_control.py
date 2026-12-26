@@ -456,20 +456,15 @@ def _activate_records(
     config: MaintenanceConfig,
     records: list[AutomationRecord],
     *,
-    action: AutomationAction,
+    result: AutomationControlResult,
     staggered: bool,
     delay_seconds: int,
     sleeper: Sleeper,
     progress: ProgressCallback | None,
     unparseable: list[UnparseableAutomation] | None = None,
 ) -> AutomationControlResult:
-    result = AutomationControlResult(
-        action=action,
-        status="ok",
-        target_count=len(records),
-        requires_registry=native_registry(config).exists(),
-        delay_seconds=delay_seconds if staggered else 0,
-    )
+    result.target_count = len(records)
+    result.delay_seconds = delay_seconds if staggered else 0
     targets = [record for record in records if record.status != ACTIVE]
     total = len(targets)
     for index, record in enumerate(targets, start=1):
@@ -609,25 +604,30 @@ def _verify_scheduler(
     return [f"{key}: Codex hat {expected} und den Zeitplan noch nicht bestätigt." for key in pending]
 
 
-def _native_guard(config: MaintenanceConfig, action: AutomationAction) -> AutomationControlResult | None:
+def _begin_action(
+    config: MaintenanceConfig, action: AutomationAction, *, require_registry: bool = False
+) -> AutomationControlResult:
+    # Remember the FIRST observation. A missing registry after a scan or restart
+    # is loss of ownership evidence, never permission to fall back to TOML-only.
+    result = AutomationControlResult(action=action, status="ok", requires_registry=require_registry)
     try:
-        _local_rows(config)
+        if _local_rows(config) is not None:
+            result.requires_registry = True
+        elif require_registry:
+            raise AutomationDefinitionError("Codex-Register nach Neustart nicht verfügbar.")
     except AutomationDefinitionError as exc:
-        return AutomationControlResult(action=action, status="failed", errors=[str(exc)])
-    return None
+        result.status = "failed"
+        result.errors.append(str(exc))
+    return result
 
 
 def pause_active_automations(config: MaintenanceConfig, *, defer_verify: bool = False) -> AutomationControlResult:
-    if blocked := _native_guard(config, "pause-active"):
-        return blocked
+    result = _begin_action(config, "pause-active")
+    if result.errors:
+        return result
     records, unparseable = scan_automations(config)
     active_records = [record for record in records if record.status == ACTIVE]
-    result = AutomationControlResult(
-        action="pause-active",
-        status="ok",
-        target_count=len(active_records),
-        requires_registry=native_registry(config).exists(),
-    )
+    result.target_count = len(active_records)
     initial_ids = set(load_carecenter_paused_ids(config))
     carecenter_ids = set(initial_ids)
     for record in active_records:
@@ -670,9 +670,12 @@ def activate_carecenter_paused_automations(
     delay_seconds: int = 60,
     sleeper: Sleeper = time.sleep,
     progress: ProgressCallback | None = None,
+    require_registry: bool = False,
 ) -> AutomationControlResult:
-    if blocked := _native_guard(config, "restore-ccc-staggered" if staggered else "restore-ccc"):
-        return blocked
+    action: AutomationAction = "restore-ccc-staggered" if staggered else "restore-ccc"
+    result = _begin_action(config, action, require_registry=require_registry)
+    if result.errors:
+        return result
     records, unparseable = scan_automations(config)
     by_id = {record.id: record for record in records}
     carecenter_ids = set(load_carecenter_paused_ids(config))
@@ -680,11 +683,10 @@ def activate_carecenter_paused_automations(
     # Eine unlesbare Definition ist nicht "fehlend": ihre ID bleibt gemerkt (siehe ``failed`` unten).
     missing_ids = sorted(carecenter_ids - set(by_id) - {item.id for item in unparseable})
     target_records = [by_id[item] for item in target_ids if item in by_id]
-    action: AutomationAction = "restore-ccc-staggered" if staggered else "restore-ccc"
     result = _activate_records(
         config,
         target_records,
-        action=action,
+        result=result,
         staggered=staggered,
         delay_seconds=delay_seconds,
         sleeper=sleeper,
@@ -718,13 +720,14 @@ def activate_all_automations(
     progress: ProgressCallback | None = None,
 ) -> AutomationControlResult:
     action: AutomationAction = "activate-all-staggered" if staggered else "activate-all"
-    if blocked := _native_guard(config, action):
-        return blocked
+    result = _begin_action(config, action)
+    if result.errors:
+        return result
     records, unparseable = scan_automations(config)
     result = _activate_records(
         config,
         records,
-        action=action,
+        result=result,
         staggered=staggered,
         delay_seconds=delay_seconds,
         sleeper=sleeper,
