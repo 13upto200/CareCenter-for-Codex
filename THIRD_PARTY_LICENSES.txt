@@ -36,7 +36,7 @@ CareCenter for Codex is licensed under the MIT License. See `LICENSE` and `NOTIC
 | Package | Declared use | Constraint / revision | Version checked | License metadata | Source |
 |---|---|---:|---:|---|---|
 | safe-start-for-codex | Optional integration and EXE build | commit `b38eb55241eeee79ca6c3284e0a816f1f4ab78f9` | 1.1.6 | MIT | https://github.com/13upto200/safe-start-for-codex |
-| zombie-killer-tray | Optional integration and EXE build | commit `26a9f38e58448191e27a62780e724ff93a9cecfa` | 0.1.0 | MIT | https://github.com/13upto200/zombie-killer-tray |
+| zombie-killer-tray | Optional integration and EXE build | commit `c40bc9a7a1a0f3e4a07c0bbc8cd9ed4579caa239` | 0.1.0 | MIT | https://github.com/13upto200/zombie-killer-tray |
 | psutil | Watcher PID/create_time verification (declared explicitly, not just transitive via zombie-killer-tray) | `>=7.2,<8` | 7.2.0 | BSD-3-Clause | https://pypi.org/project/psutil/ |
 | PyInstaller | Optional Windows EXE build | `>=6.10.0` | 6.21.0 | GPLv2-or-later with PyInstaller's special exception | https://pypi.org/project/pyinstaller/ |
 | altgraph | Graph module for PyInstaller | `>=0.17.4` | 0.17.4 | MIT | https://pypi.org/project/altgraph/ |

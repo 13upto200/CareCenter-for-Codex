@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pinned zombie-killer-tray to `c40bc9a` (2026-12-29): it recognises `filecommander-mcp`, the new npm name of
+  `ellmos-filecommander-mcp`, and no longer matches a bare MCP name that is only an argument of `cmd.exe`.
+
 - Restored local automation pause, staggered resume and Safe Start recovery on
   compatible SQLite profiles. Unconfirmed scheduler updates are reported.
   See [local automation control](docs/local-automation-control.md).
