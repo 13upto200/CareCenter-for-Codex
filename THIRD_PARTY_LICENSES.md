@@ -58,7 +58,7 @@ SOFTWARE.
 | Package | Declared Usage | Constraint / Pin | License | SPDX Identifier | Source / Upstream |
 |---|---|---|---|---|---|
 | **safe-start-for-codex** | Process startup gating & burst mitigation | commit `b38eb55241eeee79ca6c3284e0a816f1f4ab78f9` (v1.1.6) | MIT License | `MIT` | [GitHub](https://github.com/13upto200/safe-start-for-codex) |
-| **zombie-killer-tray** | Independent watch subprocess for orphan process cleanup | commit `26a9f38e58448191e27a62780e724ff93a9cecfa` (v0.1.0) | MIT License | `MIT` | [GitHub](https://github.com/13upto200/zombie-killer-tray) |
+| **zombie-killer-tray** | Independent watch subprocess for orphan process cleanup | commit `c40bc9a7a1a0f3e4a07c0bbc8cd9ed4579caa239` (v0.1.0) | MIT License | `MIT` | [GitHub](https://github.com/13upto200/zombie-killer-tray) |
 | **psutil** | PID & create_time verification for watcher lifecycle | `>=7.2,<8` | BSD 3-Clause | `BSD-3-Clause` | [PyPI](https://pypi.org/project/psutil/) |
 | **PyInstaller** | Optional standalone Windows EXE compilation | `>=6.10.0` | GPL-2.0-or-later with PyInstaller Exception | `GPL-2.0-or-later WITH PyInstaller-exception` | [PyPI](https://pypi.org/project/pyinstaller/) |
 | **altgraph** | Graph module for PyInstaller | `>=0.17.4` | MIT License | `MIT` | [PyPI](https://pypi.org/project/altgraph/) |

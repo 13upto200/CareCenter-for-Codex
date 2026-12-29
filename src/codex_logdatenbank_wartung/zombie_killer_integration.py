@@ -27,7 +27,7 @@ from .config import MaintenanceConfig
 ZOMBIE_KILLER_PACKAGE_SPEC = (
     "zombie-killer-tray @ "
     "git+https://github.com/13upto200/zombie-killer-tray.git"
-    "@26a9f38e58448191e27a62780e724ff93a9cecfa"
+    "@c40bc9a7a1a0f3e4a07c0bbc8cd9ed4579caa239"
 )
 ZOMBIE_KILLER_SOURCE_ENV = "CARECENTER_ZOMBIE_KILLER_SOURCE"
 CREATE_NO_WINDOW = 0x08000000
